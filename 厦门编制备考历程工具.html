@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>上岸进度条 · 厦门编制备考历程工具</title>
+<style>
+:root{
+  --bg:#f4f6fb; --card:#ffffff; --ink:#1f2740; --muted:#6b7490; --line:#e6eaf3;
+  --brand:#3b5bdb; --brand2:#5a76e8; --brand-soft:#eef2ff;
+  --teal:#0f9b8e; --teal-soft:#e6f7f4;
+  --amber:#d97706; --amber-soft:#fef3e2;
+  --red:#d64545; --red-soft:#fdecec;
+  --green:#1f9d55; --green-soft:#e7f6ee;
+  --purple:#7c5cc4; --purple-soft:#f1ecfb;
+  --shadow:0 6px 22px rgba(32,48,90,.07);
+  --radius:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+
+/* ---------- Top bar ---------- */
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar{display:flex;align-items:center;gap:16px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:.3px;white-space:nowrap}
+.brand .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--brand),var(--teal));display:grid;place-items:center;color:#fff;font-size:17px}
+.brand small{display:block;font-size:10px;color:var(--muted);font-weight:600;letter-spacing:1px}
+nav{display:flex;gap:4px;overflow-x:auto;flex:1;padding:4px 0}
+nav button{border:0;background:transparent;color:var(--muted);font-size:14px;font-weight:600;padding:9px 14px;border-radius:10px;cursor:pointer;white-space:nowrap;transition:.18s}
+nav button:hover{background:var(--brand-soft);color:var(--brand)}
+nav button.active{background:var(--brand);color:#fff;box-shadow:0 4px 12px rgba(59,91,219,.3)}
+.clock{font-size:12px;color:var(--muted);white-space:nowrap;text-align:right}
+.clock b{display:block;color:var(--ink);font-size:13px}
+
+/* ---------- Layout ---------- */
+main{padding:22px 0 80px}
+.view{display:none;animation:fade .3s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g-2-1{grid-template-columns:1.6fr 1fr}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.card h2{font-size:17px;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.card h3{font-size:14px;margin:16px 0 8px;color:var(--brand)}
+.sub{color:var(--muted);font-size:12.5px;margin-bottom:14px}
+.eyebrow{font-size:11px;letter-spacing:1.5px;color:var(--brand);font-weight:800;text-transform:uppercase}
+
+/* ---------- Hero ---------- */
+.hero{background:linear-gradient(120deg,#3b5bdb,#5a76e8 45%,#0f9b8e);border-radius:20px;padding:24px 26px;color:#fff;box-shadow:0 12px 34px rgba(59,91,219,.28);margin-bottom:18px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-40px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.1)}
+.hero h1{font-size:23px;margin:2px 0 6px}
+.hero p{opacity:.92;font-size:13px;max-width:660px}
+.hero .stats{display:flex;gap:26px;margin-top:18px;flex-wrap:wrap}
+.hero .stat b{font-size:22px;display:block;line-height:1.1}
+.hero .stat span{font-size:11.5px;opacity:.85}
+
+/* ---------- Today ---------- */
+.dayhead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.dayhead .big{font-size:26px;font-weight:800}
+.phase-tag{display:inline-flex;align-items:center;gap:6px;background:var(--brand-soft);color:var(--brand);font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px}
+.progress{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0 4px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--teal));border-radius:99px;transition:width .4s}
+
+.task{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:9px;background:#fff;transition:.18s}
+.task:hover{border-color:var(--brand2);box-shadow:0 3px 12px rgba(59,91,219,.08)}
+.task.done{opacity:.55;background:var(--green-soft);border-color:#cfe9d8}
+.task.done .t-title{text-decoration:line-through}
+.chk{width:22px;height:22px;flex:0 0 22px;border:2px solid var(--brand2);border-radius:7px;cursor:pointer;display:grid;place-items:center;color:#fff;font-size:13px;margin-top:2px;transition:.15s}
+.chk.on{background:var(--green);border-color:var(--green)}
+.t-body{flex:1;min-width:0}
+.t-title{font-size:14px;font-weight:650}
+.t-meta{font-size:11.5px;color:var(--muted);margin-top:3px;display:flex;gap:10px;flex-wrap:wrap}
+.pill{padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700}
+.pill.study{background:var(--brand-soft);color:var(--brand)}
+.pill.weekend{background:var(--purple-soft);color:var(--purple)}
+.pill.info{background:var(--amber-soft);color:var(--amber)}
+.pill.exam{background:var(--red-soft);color:var(--red)}
+.pill.shen{background:var(--teal-soft);color:var(--teal)}
+.pill.fix{background:var(--red-soft);color:var(--red)}
+.t-del{border:0;background:none;color:var(--muted);cursor:pointer;font-size:16px;padding:0 2px}
+.t-del:hover{color:var(--red)}
+
+/* ---------- Assistant ---------- */
+.assistant{display:flex;flex-direction:column;height:520px}
+.msgs{flex:1;overflow-y:auto;padding:6px 4px 12px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:10px 13px;border-radius:14px;font-size:13.5px;white-space:pre-wrap;word-break:break-word}
+.msg.bot{background:var(--brand-soft);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.me{background:var(--brand);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.msg.card-msg{background:#fff;border:1px solid var(--line);width:100%;max-width:none;align-self:stretch}
+.msg.card-msg h4{font-size:12px;color:var(--brand);margin-bottom:6px;letter-spacing:.5px}
+.msg.card-msg ul{margin:0;padding-left:18px}
+.msg.card-msg li{margin:3px 0}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.quick button{border:1px solid var(--line);background:#fff;color:var(--muted);font-size:11.5px;padding:6px 10px;border-radius:8px;cursor:pointer;transition:.15s}
+.quick button:hover{border-color:var(--brand);color:var(--brand);background:var(--brand-soft)}
+.inputrow{display:flex;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.inputrow input{flex:1;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;font-family:inherit;outline:none}
+.inputrow input:focus{border-color:var(--brand)}
+.btn{border:0;background:var(--brand);color:#fff;border-radius:10px;padding:0 18px;font-size:13px;font-weight:700;cursor:pointer;transition:.15s;font-family:inherit}
+.btn:hover{background:var(--brand2)}
+.btn.ghost{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+.btn.ghost:hover{background:var(--brand-soft)}
+.btn.teal{background:var(--teal)}
+.btn.sm{padding:8px 12px;font-size:12px}
+
+/* ---------- Calendar ---------- */
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.calhead b{font-size:18px}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.caldow{text-align:center;font-size:11px;color:var(--muted);font-weight:700;padding:4px 0}
+.cel{border:1px solid var(--line);border-radius:10px;min-height:78px;padding:7px;background:#fff;cursor:pointer;transition:.15s;position:relative;overflow:hidden}
+.cel:hover{border-color:var(--brand);box-shadow:0 3px 10px rgba(59,91,219,.1)}
+.cel.other{opacity:.35;background:#fafbfe}
+.cel.today{border:2px solid var(--teal);background:var(--teal-soft)}
+.cel .dnum{font-size:12px;font-weight:700}
+.cel .dots{display:flex;gap:3px;margin-top:5px;flex-wrap:wrap}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.dot.study{background:var(--brand)} .dot.exam{background:var(--red)} .dot.info{background:var(--amber)} .dot.check{background:var(--green)}
+.cel .ev{font-size:10px;color:var(--muted);margin-top:4px;line-height:1.25}
+.cel .ev.exam{color:var(--red);font-weight:700} .cel .ev.info{color:var(--amber);font-weight:700}
+
+/* ---------- Timeline mind map ---------- */
+.timeline{position:relative;padding-left:34px}
+.timeline:before{content:"";position:absolute;left:13px;top:6px;bottom:6px;width:3px;background:linear-gradient(var(--brand),var(--teal));border-radius:3px}
+.tnode{position:relative;margin-bottom:16px}
+.tnode:before{content:"";position:absolute;left:-27px;top:18px;width:15px;height:15px;border-radius:50%;background:#fff;border:3px solid var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.tnode.teal:before{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+.tnode.amber:before{border-color:var(--amber);box-shadow:0 0 0 3px var(--amber-soft)}
+.tnode h3{font-size:15px;color:var(--ink);margin:0 0 4px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tnode .range{font-size:11px;color:#fff;background:var(--brand);padding:2px 9px;border-radius:6px;font-weight:700}
+.tnode.teal .range{background:var(--teal)} .tnode.amber .range{background:var(--amber)}
+.tnode .body{font-size:12.5px;color:var(--muted)}
+.tnode .body b{color:var(--ink)}
+.branch{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.branch>div{background:#fafbfe;border:1px solid var(--line);border-left:3px solid var(--brand2);border-radius:8px;padding:9px 11px;font-size:12px}
+.branch>div.prep{border-left-color:var(--amber);background:var(--amber-soft)}
+.branch>div.risk{border-left-color:var(--red);background:var(--red-soft)}
+.branch>div b{display:block;color:var(--ink);margin-bottom:2px;font-size:11.5px}
+
+/* ---------- Tables ---------- */
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#fafbfe;color:var(--muted);font-size:11px;letter-spacing:.5px;text-transform:uppercase;font-weight:800}
+tr:last-child td{border-bottom:0}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+
+/* ---------- Tags / chips ---------- */
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:6px;margin:2px 3px 2px 0}
+.tag.must{background:var(--green-soft);color:var(--green)}
+.tag.opt{background:var(--amber-soft);color:var(--amber)}
+.tag.no{background:var(--red-soft);color:var(--red)}
+.tag.pri{background:var(--brand-soft);color:var(--brand)}
+.tag.avoid{background:var(--red-soft);color:var(--red)}
+.tag.keep{background:var(--teal-soft);color:var(--teal)}
+
+/* ---------- Checklist ---------- */
+.ck-item{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:9px;cursor:pointer;transition:.15s;font-size:13px}
+.ck-item:hover{background:#fafbfe}
+.ck-item.on{color:var(--muted);text-decoration:line-through;background:var(--green-soft)}
+.ck-item .box{width:18px;height:18px;flex:0 0 18px;border:2px solid var(--brand2);border-radius:5px;display:grid;place-items:center;color:#fff;font-size:11px;margin-top:2px}
+.ck-item.on .box{background:var(--green);border-color:var(--green)}
+
+/* ---------- Note / callout ---------- */
+.note{background:var(--amber-soft);border:1px solid #f5dcb0;border-radius:10px;padding:10px 13px;font-size:12px;color:#8a5b12;margin-top:10px}
+.note.blue{background:var(--brand-soft);border-color:#d5defb;color:var(--brand)}
+.note.red{background:var(--red-soft);border-color:#f5cfcf;color:var(--red)}
+
+/* ---------- Flow ---------- */
+.flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;margin:8px 0}
+.fnode{flex:1;min-width:130px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;position:relative}
+.fnode .n{font-size:11px;color:var(--brand);font-weight:800}
+.fnode .ttl{font-size:13px;font-weight:700;margin:4px 0}
+.fnode .dt{font-size:11px;color:var(--muted)}
+.farrow{display:grid;place-items:center;color:var(--brand2);font-size:18px;padding:0 4px}
+
+/* ---------- Plan & Pomodoro ---------- */
+.planbox{background:linear-gradient(135deg,#fafbff,#f2f6ff);border:1px solid #dce5fb;border-radius:14px;padding:16px}
+.pbox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.pbox .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pbox input[type=number]{width:110px;border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-family:inherit;font-size:14px;font-weight:700;color:var(--brand);outline:none}
+.pbox input[type=number]:focus{border-color:var(--brand)}
+.pbox input[type=date]{border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-family:inherit;font-size:13px;outline:none}
+.mini-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 11px;font-size:11.5px;font-weight:700;color:var(--muted);cursor:pointer}
+.mini-btn:hover{border-color:var(--brand);color:var(--brand)}
+.mini-btn.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.plan-note{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.5}
+.plan-note b{color:var(--ink)}
+.timer-display{font-family:"SF Mono",Consolas,monospace;font-size:44px;font-weight:800;letter-spacing:2px;color:var(--brand);text-align:center;line-height:1.1;margin:6px 0}
+.timer-state{text-align:center;font-size:11.5px;color:var(--muted);margin-bottom:10px}
+.timer-state.live{color:var(--teal);font-weight:700}
+.pomo-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.pomo-btns button{min-width:82px}
+.pomo-stat{display:flex;justify-content:center;gap:18px;margin-top:12px;font-size:11.5px;color:var(--muted)}
+.pomo-stat b{display:block;font-size:16px;color:var(--ink);text-align:center}
+.pomo-stat span{text-align:center}
+.sec-preset{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
+
+/* ---------- Report modal ---------- */
+.modal{position:fixed;inset:0;background:rgba(20,28,48,.45);display:none;place-items:center;z-index:100;padding:18px}
+.modal.open{display:grid}
+.modal .box{background:#fff;border-radius:18px;width:min(560px,100%);padding:24px;max-height:88vh;overflow:auto}
+.modal h2{font-size:18px;margin-bottom:4px}
+.field{margin-top:12px}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px}
+.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:inherit;font-size:13px;outline:none}
+.field textarea{min-height:90px;resize:vertical}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--brand)}
+.modchip{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:12px;margin:0 5px 5px 0;cursor:pointer;user-select:none}
+.modchip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.modal .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+
+/* ---------- Mistake book ---------- */
+.mist-filter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.mist-filter .mini-btn{margin-bottom:0}
+.mist-item{border:1px solid var(--line);border-left:4px solid var(--brand2);border-radius:12px;padding:13px 15px;margin-bottom:11px;background:#fff;transition:.15s}
+.mist-item.mastered{border-left-color:var(--green);background:var(--green-soft);opacity:.82}
+.mist-item .mh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.mist-item .mq{font-size:13.5px;font-weight:700;color:var(--ink);flex:1;min-width:200px}
+.mist-item .ma{display:flex;gap:6px;flex-wrap:wrap}
+.mist-item .mbody{margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mist-item .msec{background:#fafbfe;border-radius:9px;padding:9px 11px;font-size:12.5px;white-space:pre-wrap}
+.mist-item .msec.wrong{background:var(--red-soft)}
+.mist-item .msec.right{background:var(--teal-soft)}
+.mist-item .msec b{display:block;font-size:11px;color:var(--muted);margin-bottom:3px;letter-spacing:.5px}
+.mist-item .mmeta{font-size:11px;color:var(--muted);margin-top:8px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.mist-empty{text-align:center;padding:36px 16px;color:var(--muted);font-size:13px}
+.review-box{background:linear-gradient(135deg,#eef2ff,#f5f0ff);border:1px solid #d5defb;border-radius:14px;padding:20px;text-align:center}
+.review-box .rq{font-size:15px;font-weight:700;margin:10px 0 14px;white-space:pre-wrap}
+.reveal{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px;text-align:left;font-size:12.5px;display:none}
+.reveal.show{display:block}
+.mini-btn.del:hover{border-color:var(--red);color:var(--red)}
+@media(max-width:700px){.mist-item .mbody{grid-template-columns:1fr}}
+
+/* ---------- History list ---------- */
+.hist{padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;font-size:12.5px}
+.hist .hd{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}
+.hist .ht{color:var(--ink);margin-top:3px;white-space:pre-wrap}
+.hist .tags{margin-top:5px}
+
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- Responsive ---------- */
+/* ---------- 动态：当前阶段 / 临近节点 / 阶段切换 ---------- */
+.now-banner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:linear-gradient(135deg,var(--brand-soft),var(--teal-soft));border:1px solid var(--brand2);border-radius:12px;padding:12px 16px;margin-bottom:14px}
+.now-banner .pin{font-size:20px}
+.now-banner .txt{font-size:13px;line-height:1.6}
+.now-banner .txt b{color:var(--brand)}
+.now-banner .badge{margin-left:auto;font-size:11px;font-weight:800;color:#fff;background:var(--brand);padding:4px 10px;border-radius:20px;white-space:nowrap}
+.up-card{border:1px solid var(--line);border-left:4px solid var(--amber);background:var(--amber-soft);border-radius:10px;padding:11px 14px;margin-bottom:12px}
+.up-card.urgent{border-left-color:var(--red);background:var(--red-soft)}
+.up-card .up-h{font-size:12px;font-weight:800;letter-spacing:.5px;color:var(--amber)}
+.up-card.urgent .up-h{color:var(--red)}
+.up-card .up-t{font-size:14px;font-weight:800;color:var(--ink);margin:4px 0}
+.up-card .up-m{font-size:12px;color:var(--muted);line-height:1.7}
+.up-card .cd{font-size:21px;font-weight:900;color:var(--red);margin-right:6px}
+.phase-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 14px}
+.phase-tabs button{font-size:11.5px;font-weight:700;padding:6px 11px;border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:20px;cursor:pointer;transition:.15s}
+.phase-tabs button:hover{border-color:var(--brand2);color:var(--brand)}
+.phase-tabs button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.phase-tabs button.now:not(.on){border-color:var(--teal);color:var(--teal);font-weight:800}
+.focus-card{background:#fafbfe;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.focus-card h3{margin:0 0 6px;font-size:15px;color:var(--ink)}
+.focus-card .fc-theme{font-size:12.5px;color:var(--brand);font-weight:700;margin-bottom:10px}
+.focus-card .fc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.focus-card .fc-grid>div{background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:12px;line-height:1.65}
+.focus-card .fc-grid b{display:block;color:var(--ink);margin-bottom:3px}
+.tnode.is-now{background:var(--brand-soft);border-radius:8px;padding:8px 12px}
+.tnode.is-done{opacity:.55}
+.tnode .now-tag{font-size:10px;font-weight:800;color:#fff;background:var(--brand);padding:2px 8px;border-radius:6px}
+.fnode.is-now{border:2px solid var(--brand);background:var(--brand-soft)}
+.fnode.is-now .n{color:var(--brand)}
+tr.is-now td{background:var(--brand-soft);font-weight:600}
+@media(max-width:900px){.g2,.g3,.g-2-1{grid-template-columns:1fr}.branch{grid-template-columns:1fr}.clock{display:none}.focus-card .fc-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.hero h1{font-size:19px}.hero .stats{gap:16px}.topbar{height:auto;flex-wrap:wrap;padding:8px 0}.calgrid{gap:3px}.cel{min-height:60px;padding:4px}.cel .ev{display:none}}
+@media print{nav,header,.btn,.chk,.t-del,.assistant{display:none!important}.view{display:block!important}body{background:#fff}.card{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="wrap topbar">
+  <div class="brand">
+   <div class="logo">◎</div>
+   <div>上岸进度条<small>XIAMEN · 2026—2028</small></div>
+  </div>
+  <nav id="nav">
+   <button data-v="today" class="active">今日 · 打卡</button>
+   <button data-v="mistakes">错题本</button>
+   <button data-v="calendar">日历</button>
+   <button data-v="timeline">时间轴脑图</button>
+   <button data-v="study">学习安排</button>
+   <button data-v="jobs">岗位查询</button>
+   <button data-v="checklist">清单与风险</button>
+   <button data-v="docs">完整规划</button>
+  </nav>
+  <div class="clock"><b id="clockDate">—</b><span id="clockTime">—</span></div>
+ </div>
+</header>
+
+<main class="wrap">
+
+<!-- ======== TODAY ======== -->
+<section class="view active" id="v-today">
+  <div class="hero">
+   <span class="eyebrow" style="color:rgba(255,255,255,.8)">DAILY DASHBOARD</span>
+   <h1 id="greet">今天也要向编制靠近一点 💪</h1>
+   <p>边工作边备考 · 事业编主攻 / 省考冲刺 / 国考练手 · 默认工作日 1h、周末 2h · 秒表计时即计入统计。所有记录保存在本机浏览器。</p>
+   <div class="stats">
+    <div class="stat"><b id="stDay">—</b><span>距离省考(2028.3)天数</span></div>
+    <div class="stat"><b id="stWeek">—</b><span>本周已学(h) · 番茄+汇报</span></div>
+    <div class="stat"><b id="stStreak">—</b><span>连续打卡天数</span></div>
+    <div class="stat"><b id="stDone">—</b><span>累计完成任务</span></div>
+   </div>
+  </div>
+
+  <div class="card" style="margin-bottom:18px">
+    <h2>⏱ 学习秒表</h2>
+    <div class="sub">按下「开始」即计时，正计时显示已学时长；暂停不计，结束时自动把本次时长计入统计。计划时长默认工作日 1h / 周末 2h。</div>
+    <div class="pbox">
+      <div class="timer-display" id="pomoDisplay">00:00:00</div>
+      <div class="timer-state" id="pomoState">准备就绪 · 按下开始即视为学习</div>
+      <div class="pomo-btns">
+        <button class="btn teal" id="pomoStart">▶ 开始</button>
+        <button class="btn ghost" id="pomoPause" disabled>⏸ 暂停</button>
+        <button class="btn ghost" id="pomoContinue" disabled>▶ 继续</button>
+        <button class="btn ghost" id="pomoStop" disabled>⏹ 结束并记录</button>
+        <button class="btn ghost" id="pomoReset">重置</button>
+      </div>
+      <div class="pomo-stat">
+        <span><b id="pomoTodayMin">0</b>今日专注(min)</span>
+        <span><b id="pomoSessions">0</b>计时段数</span>
+        <span><b id="pomoGoalPct">0%</b>计划达成</span>
+      </div>
+      <div class="plan-note" id="pomoNote">仅计「开始—结束」之间的时段；暂停期间不计时。结束后点数写入「本周已学/连续打卡」。</div>
+    </div>
+  </div>
+
+  <div class="grid g-2-1">
+   <div>
+    <div class="card">
+      <div class="dayhead">
+       <div><div class="eyebrow">TODAY</div><div class="big" id="todayDate">—</div><div id="todayPhase" class="phase-tag">—</div></div>
+       <div style="text-align:right">
+         <button class="btn teal sm" id="openReport">＋ 汇报今日学习</button>
+         <div style="font-size:11px;color:var(--muted);margin-top:6px" id="todayTime">—</div>
+       </div>
+      </div>
+      <div class="progress"><i id="todayBar" style="width:0%"></i></div>
+      <div class="sub" id="todayProgTxt">今日进度 0 / 0</div>
+      <div id="todayTasks"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+        <button class="btn ghost sm" id="addTask">＋ 添加临时任务</button>
+        <button class="btn ghost sm" id="resetToday">重置今日勾选</button>
+      </div>
+      <div class="note blue">时长默认工作日 1h / 周末 2h；秒表计时结束后自动计入「本周已学」。勾选仅代表任务完成，临时任务可自由增删。</div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2>🔜 明天预告</h2>
+      <div class="sub">提前知道明天做什么，今晚就能备好资料</div>
+      <div id="tomorrowTasks"></div>
+    </div>
+   </div>
+
+   <div class="card assistant">
+      <h2>🤖 规划助手</h2>
+      <div class="sub">问我“今天学什么”，或直接汇报学习情况；我会动态调整后续计划。</div>
+      <div class="quick" id="quickBtns">
+        <button data-q="今天学什么">今天学什么？</button>
+        <button data-q="明天要做什么">明天做什么？</button>
+        <button data-q="本周重点">本周重点</button>
+        <button data-q="我现在该准备什么">现在该准备什么</button>
+        <button data-q="我的进度怎么样">我的进度</button>
+        <button data-q="今天打算学3小时">今天学3小时</button>
+        <button data-q="明天只能学半小时">明天少学点</button>
+        <button data-q="记一道错题">记错题</button>
+        <button data-q="帮我重新规划">重新规划</button>
+      </div>
+      <div class="msgs" id="msgs"></div>
+      <div class="inputrow">
+        <input id="chatInput" placeholder="例如：今天资料分析错了5题，判断推理太慢…" />
+        <button class="btn" id="chatSend">发送</button>
+      </div>
+   </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>📖 学习历程（自动整理）</h2>
+    <div class="sub">每次汇报都会归档到这里，形成可回溯的成长轨迹</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+      <button class="btn ghost sm" id="exportData">⬇ 导出备份</button>
+      <button class="btn ghost sm" id="importData">⬆ 导入备份</button>
+      <input type="file" id="importFile" accept=".json" style="display:none">
+      <span style="font-size:11px;color:var(--muted);align-self:center">建议每月导出一次，避免清除浏览器数据丢失记录</span>
+    </div>
+    <div id="historyList"></div>
+  </div>
+</section>
+
+<!-- ======== MISTAKES ======== -->
+<section class="view" id="v-mistakes">
+  <div class="grid g-2-1">
+   <div>
+    <div class="card">
+      <div class="dayhead" style="margin-bottom:10px">
+        <div><div class="eyebrow">MISTAKE BOOK</div><h2 style="margin:2px 0 0">📕 错题本</h2></div>
+        <button class="btn teal sm" id="mistAddBtn">＋ 记一道错题</button>
+      </div>
+      <div class="sub">每道错题写清「错因 + 正确思路」——只写“粗心”不算复盘。错题模块会自动汇入薄弱分析，触发后续动态补强。</div>
+      <div class="grid g3" style="margin-bottom:12px">
+        <div class="note blue" style="margin:0"><b id="mistTotal">0</b><br>累计错题</div>
+        <div class="note" style="margin:0"><b id="mistPending">0</b><br>待复习</div>
+        <div class="note red" style="margin:0"><b id="mistMastered">0</b><br>已掌握</div>
+      </div>
+      <div class="mist-filter" id="mistFilter">
+        <button class="mini-btn on" data-mf="all">全部</button>
+        <button class="mini-btn" data-mf="pending">待复习</button>
+        <button class="mini-btn" data-mf="mastered">已掌握</button>
+        <select id="mistModuleFilter" style="border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-family:inherit;font-size:11.5px"><option value="">全部模块</option></select>
+      </div>
+      <div id="mistList"></div>
+    </div>
+   </div>
+   <div>
+    <div class="card">
+      <h2>🎲 随机复习</h2>
+      <div class="sub">从待复习错题里抽一道，先自己想，再展开答案</div>
+      <div class="review-box">
+        <div style="font-size:11px;color:var(--muted)" id="reviewMeta">点击开始</div>
+        <div class="rq" id="reviewQ">按下按钮抽取一道待复习错题</div>
+        <button class="btn teal sm" id="reviewDraw">抽一道</button>
+        <div class="reveal" id="reviewReveal">
+          <div class="msec wrong" style="margin-bottom:8px"><b>错因</b><span id="reviewWrong"></span></div>
+          <div class="msec right"><b>正确思路</b><span id="reviewRight"></span></div>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+          <button class="btn ghost sm" id="reviewShow">显示答案</button>
+          <button class="btn ghost sm" id="reviewGot">✅ 已掌握</button>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>📊 模块分布</h2>
+      <div id="mistModuleStats"></div>
+      <div class="note">复盘频次建议：错题记录后 1 天、3 天、7 天各回看一次；标记「已掌握」后不再进入随机复习。</div>
+    </div>
+   </div>
+  </div>
+</section>
+
+<!-- ======== CALENDAR ======== -->
+<section class="view" id="v-calendar">
+  <div class="card">
+    <div class="calhead">
+      <div><div class="eyebrow">CALENDAR</div><b id="calTitle">—</b></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn ghost sm" id="calPrev">‹ 上月</button>
+        <button class="btn ghost sm" id="calToday">今天</button>
+        <button class="btn ghost sm" id="calNext">下月 ›</button>
+      </div>
+    </div>
+    <div class="calgrid" id="calGrid"></div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font-size:11px;color:var(--muted)">
+      <span><i class="dot study"></i> 学习节点</span><span><i class="dot exam"></i> 考试</span>
+      <span><i class="dot info"></i> 信息/报名</span><span><i class="dot check"></i> 已打卡</span>
+    </div>
+    <div id="calDetail" class="note blue" style="display:none"></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h2>🗓 信息查询日历（以官方公告为准）</h2>
+    <div class="tbl-wrap"><table id="infoCalTable"></table></div>
+  </div>
+</section>
+
+<!-- ======== TIMELINE ======== -->
+<section class="view" id="v-timeline">
+  <div class="card">
+    <h2>🧭 全年备考时间轴脑图</h2>
+    <div class="sub">2026年12月 → 2028年3月 · 每个阶段含【学习 / 报名 / 考试 / 信息 / 提前准备 / 风险】，点开右侧“完整规划”有表格版</div>
+    <div id="phaseStatusBanner"></div>
+    <div class="timeline" id="timelineBox"></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h2>🔄 实战顺序流程图</h2>
+    <div class="flow" id="flowBox"></div>
+    <div class="note">同一套行测底子贯穿多类考试：事业编统考(2027.4) → 补招(2027.9) → 国考练手(2027.11) → 省考冲刺(2028.3)。</div>
+  </div>
+</section>
+
+<!-- ======== STUDY ======== -->
+<section class="view" id="v-study">
+  <div class="card" style="margin-bottom:16px">
+    <h2>📍 当前阶段聚焦</h2>
+    <div class="sub">随日期自动定位到当前阶段，也可点选任意阶段查看该阶段该做什么</div>
+    <div id="studyPhaseTabs" class="phase-tabs"></div>
+    <div id="phaseFocusBox"></div>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <h2>⏰ 每周 9 小时课表模板</h2>
+      <div class="sub">深度学习时间，不是碎片凑数 · 每整块只攻一个模块，结束写三条收获</div>
+      <div class="tbl-wrap"><table id="weeklyTable"></table></div>
+      <div class="note blue">工作日 1h = 25–30min 方法课/限时练 + 25–30min 对应练习 + 5min 错题标注；周末 2h = 2个30–40min 模块块 + 1个40–50min 申论小题块。</div>
+    </div>
+    <div class="card">
+      <h2>🧩 单块学习流程（番茄式）</h2>
+      <div id="flowSteps"></div>
+      <h3>错题复盘标准</h3>
+      <div class="note red">每道错题必须写清「错因 + 正确思路」两句话，只写“粗心”不算复盘。</div>
+      <h3>碎片时间只做这些</h3>
+      <div id="fragmentList"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h2>📅 分阶段学习重点</h2>
+    <div class="tbl-wrap"><table id="phaseStudyTable"></table></div>
+  </div>
+</section>
+
+<!-- ======== JOBS ======== -->
+<section class="view" id="v-jobs">
+  <div class="card" style="margin-bottom:16px">
+    <h2>🔔 当前该盯什么</h2>
+    <div class="sub">按今天日期自动提示临近的公告 / 报名 / 考试节点，以及当前阶段的信息动作（考试时间为预估窗口，以官方公告为准）</div>
+    <div id="upcomingBox"></div>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <h2>🎯 选岗筛选条件组合</h2>
+      <div class="note blue" style="margin:0 0 12px">核心公式：<b>机械类 / 材料类 大类 + 两年基层工作经历 + 厦门 / 厦门周边</b>。不执着专业名称完全对口，先打开岗位入口。</div>
+      <h3>✅ 优先岗位（第一梯队）</h3><div id="jobPriority"></div>
+      <h3>🛡 保底岗位</h3><div id="jobKeep"></div>
+      <h3>⛔ 避开岗位（高强度）</h3><div id="jobAvoid"></div>
+      <div class="note">基层工作经历以官方认定为准：企业全职经历可能可用；专业目录以当年岗位表为准。</div>
+    </div>
+    <div class="card">
+      <h2>🔍 必收藏信息源</h2>
+      <div class="tbl-wrap"><table id="siteTable"></table></div>
+      <h3>公众号</h3>
+      <div><span class="tag pri">厦门人社</span><span class="tag pri">福建就业</span></div>
+      <h3>筛选动作清单（每次公告发布后）</h3>
+      <div id="filterSteps"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======== CHECKLIST ======== -->
+<section class="view" id="v-checklist">
+  <div class="grid g2">
+    <div class="card">
+      <h2>✅ 每周复盘检查表</h2>
+      <div class="sub">每周日花 5 分钟打勾，勾选状态本机保存</div>
+      <div id="weeklyChecklist"></div>
+    </div>
+    <div class="card">
+      <h2>🏁 月度里程碑</h2>
+      <div id="milestoneList"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h2>⚠️ 风险清单与应对</h2>
+    <div class="tbl-wrap"><table id="riskTable"></table></div>
+  </div>
+</section>
+
+<!-- ======== DOCS ======== -->
+<section class="view" id="v-docs">
+  <div class="card">
+    <h2>📚 资料购买清单与预算</h2>
+    <div class="sub">先用闲鱼二手线上体系跑 4–6 周，能跟上再继续；单科只补缺口，不买全家桶</div>
+    <div class="tbl-wrap"><table id="materialTable"></table></div>
+    <div class="note">旧视频可用性判断：老师讲“怎么做这类题”→可用；讲“今年怎么考、考了什么”→跳过。政治理论/时政/大作文素材/福建本土热点必须换新版。</div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h2>🧭 完整规划流程图（月 / 季度）</h2>
+    <div class="tbl-wrap"><table id="fullFlowTable"></table></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h2>📌 使用说明 & 免责声明</h2>
+    <div id="disclaimer"></div>
+  </div>
+</section>
+
+</main>
+
+<!-- Report Modal -->
+<div class="modal" id="reportModal">
+ <div class="box">
+  <h2>📝 汇报今日学习</h2>
+  <div class="sub">系统会自动归档，并根据薄弱模块动态调整后续任务</div>
+  <div class="field"><label>今天学了哪些模块？（点选）</label><div id="modChips"></div></div>
+  <div class="field"><label>完成情况</label>
+    <select id="reportStatus"><option value="done">全部完成</option><option value="partial">部分完成</option><option value="none">几乎没学</option></select>
+  </div>
+  <div class="field"><label>有效学习时长（小时）</label><input id="reportHours" type="number" step="0.5" value="1" min="0" max="8"></div>
+  <div class="field"><label>哪里卡住了 / 错得多？（用于动态补强）</label><input id="reportWeak" placeholder="例如：资料分析增长率算得慢、判断推理图推没思路"></div>
+  <div class="field"><label>想说的话（可选）</label><textarea id="reportText" placeholder="今天完成了行测资料分析2组 + 申论小题1道，感觉状态不错…"></textarea></div>
+  <div class="actions"><button class="btn ghost" id="reportCancel">取消</button><button class="btn teal" id="reportSave">保存汇报</button></div>
+ </div>
+</div>
+
+<!-- Mistake Modal -->
+<div class="modal" id="mistModal">
+ <div class="box">
+  <h2 id="mistModalTitle">📕 记一道错题</h2>
+  <div class="sub">务必写清「错因 + 正确思路」，这是复盘的核心</div>
+  <div class="field"><label>所属模块</label><select id="mistModule"></select></div>
+  <div class="field"><label>题目 / 题干摘要</label><textarea id="mistQ" style="min-height:60px" placeholder="例如：资料分析 某年增长率比较题，选项A/B/D 混淆"></textarea></div>
+  <div class="field"><label>❌ 错因（为什么错）</label><textarea id="mistWrong" style="min-height:70px" placeholder="例如：把同比当成环比，公式套错；不是简单写“粗心”"></textarea></div>
+  <div class="field"><label>✅ 正确思路（下次怎么做对）</label><textarea id="mistRight" style="min-height:70px" placeholder="例如：先看时间关键词，同比用 %，环比用百分点；列式后再估算"></textarea></div>
+  <div class="field"><label>复习状态</label><select id="mistStatus"><option value="pending">待复习</option><option value="mastered">已掌握</option></select></div>
+  <div class="actions"><button class="btn ghost" id="mistCancel">取消</button><button class="btn teal" id="mistSave">保存错题</button></div>
+ </div>
+</div>
+
+<script>
+/* =========================================================
+   数据层
+   ========================================================= */
+const KEY='xm_bianzhi_tool_v1';
+const MODULES=['资料分析','判断推理','言语理解','数量关系','常识判断','申论小题','申论大作文','公基(法律)','公基(政治)','公基(经济)','时政','省情'];
+
+const PHASES=[
+ {id:'p1',name:'启动期',range:'2026.12 — 2027.1',start:'2026-12-01',end:'2027-01-31',color:'',
+  theme:'建立全局认知，知道行测申论考什么',
+  study:'跟线上基础班/闲鱼二手系统班「方法精讲」。工作日只跟一个模块方法课+当堂练习；周末资料分析/判断推理分块练 + 申论小题1道。行测:申论≈6:4。',
+  info:'收藏厦门人社局、福建就业网、福建省公务员考试录用网；关注「厦门人社」「福建就业」公众号。',
+  exam:'无正式考试，重在打底',
+  prep:'① 选定并购入一套线上基础体系（粉笔980二手带讲义约200–500元或官方低价纯课版）；② 建一个错题本（纸质/电子均可）；③ 收藏3网站+2公众号；④ 用一套真题做摸底，了解题型。',
+  risk:'风险：一上来买线下全程班/协议班被套牢。应对：先买线上体系跟满4–6周再决定。',
+  milestone:'完成方法精讲入门，能说清行测5大模块考什么'},
+ {id:'p2',name:'省考首轮选岗演练',range:'2027.2 — 2027.3',start:'2027-02-01',end:'2027-03-31',color:'',
+  theme:'系统班进入强化刷题，看清自己能报哪些岗',
+  study:'工作日限时刷题+错题复盘；周末分模块限时+申论小题。申论只练概括/对策/分析，不碰大作文成篇。',
+  info:'省考职位表发布后，用「机械类/材料类+两年基层+厦门周边」做筛选演练。不是必须报，是打开岗位入口。',
+  exam:'省考3月笔试（可观摩，不强求）',
+  prep:'① 整理个人报考材料：毕业证/学位证、劳动合同、社保记录（证明基层工作经历）；② 建Excel选岗表，列好筛选字段；③ 准备申论小题答题模板；④ 收集近3年省考职位表做对照。',
+  risk:'风险：职位表字段看不懂、基层经历认定不清。应对：打电话咨询招录单位，以官方答复为准。',
+  milestone:'完成一次完整选岗演练，明确可报岗位清单'},
+ {id:'p3',name:'事业编主攻轮①',range:'2027.4 — 2027.5',start:'2027-04-01',end:'2027-05-31',color:'teal',
+  theme:'全年第一次编制内实战，事业编为主攻',
+  study:'行测照旧；碎片时间补综合基础知识中的法律、政治、经济高频点。周末限时整卷手感训练。',
+  info:'3月下旬盯厦门人社局+福建就业网，筛厦门事业编岗位；优先管理岗/行政辅助/文职，避开执法外勤。',
+  exam:'2027年4月下旬 事业单位统考笔试（实战①）',
+  prep:'① 2月起就把公基高频点做成卡片，碎片翻；② 提前备好事业编报名材料扫描件；③ 3月下旬起每周2次刷公告；④ 准备一套事业编真题整卷用于模考。',
+  risk:'风险：公告错过报名。应对：设日历提醒，公告期每天早晚各刷一次。',
+  milestone:'完成第一次事业编实战，拿到真实分数反馈'},
+ {id:'p4',name:'复盘与补强期',range:'2027.6 — 2027.8',start:'2027-06-01',end:'2027-08-31',color:'teal',
+  theme:'根据4月实战结果，专项补强薄弱模块',
+  study:'按实战暴露的薄弱模块做专项训练；闲鱼单科课只补缺口不买全家桶。保持行测手感，申论小题不断。',
+  info:'8月下旬盯下半年事业单位补招公告。国考不单独开备考线。',
+  exam:'无大考，重在补强',
+  prep:'① 把4月试卷逐题复盘，列出薄弱TOP3；② 针对TOP3各买一门便宜单科课；③ 8月下旬开始每周查补招公告；④ 更新选岗表（补充下半年岗位）。',
+  risk:'风险：考完松懈、断档两个月。应对：设最低保底量（每周至少1次整卷+3次小题）。',
+  milestone:'薄弱模块专项提升，形成稳定正确率'},
+ {id:'p5',name:'事业编主攻轮②+国考报名',range:'2027.9 — 2027.10',start:'2027-09-01',end:'2027-10-31',color:'amber',
+  theme:'第二次事业编实战，国考顺带报名不单独开线',
+  study:'沿用同一套行测底子；国考不买专用课、不分备考时间。保持每周9小时节奏。',
+  info:'9月有厦门补招就报名上场；10月中旬国考报名，选厦门/福建机械类岗位。',
+  exam:'2027年9月 补招笔试（实战②）',
+  prep:'① 8月底备好补招报名材料；② 9月公告一出当天完成岗位筛选；③ 10月国考报名前准备好学信网学历认证等材料；④ 国考岗位用现有行测底子直接报，不额外备考。',
+  risk:'风险：国考分散精力。应对：只花报名当天的选岗时间，不加备考线。',
+  milestone:'完成第二次事业编实战+国考报名'},
+ {id:'p6',name:'国考练手+省考冲刺启动',range:'2027.11 — 2027.12',start:'2027-11-01',end:'2027-12-31',color:'amber',
+  theme:'国考练手，学习重心切到省考真题整卷',
+  study:'11月底国考练手；12月切到省考真题整卷模考，每周1套行测整卷严格计时+申论小题组合。工作日回调到错题复盘，不再开新方法课。',
+  info:'关注省考公告预热（一般1–2月发布），提前整理职位表筛选条件。',
+  exam:'2027年11月底 国考笔试（练手）',
+  prep:'① 11月初准备国考准考证、考场路线；② 12月备齐近5年福建省考真题整卷；③ 建模考计时表，固定周末上午整卷；④ 提前把错题本按模块重排。',
+  risk:'风险：把国考当主力，偏离事业编主攻。应对：国考只练手，考完立即切省考。',
+  milestone:'国考练手完成，进入省考真题模考节奏'},
+ {id:'p7',name:'省考冲刺轮',range:'2028.1 — 2028.3',start:'2028-01-01',end:'2028-03-31',color:'amber',
+  theme:'全年最精准的一次冲刺，套题模考+错题复盘',
+  study:'以套题模考+错题复盘为主，保持手感，不学新东西。每周1套行测整卷严格计时+申论小题组合。',
+  info:'1–2月省考公告发布，筛「机械类/材料类+两年基层+厦门/周边」。',
+  exam:'2028年3月 福建省考笔试（冲刺上岸）',
+  prep:'① 1月公告前备齐全部报名材料；② 打印近3年省考真题整套；③ 考前2周调整作息到考试时间；④ 提前踩点考场路线与时间。',
+  risk:'风险：冲刺期学新东西打乱节奏。应对：只做套题+复盘，不开新方法课。',
+  milestone:'3月省考笔试，完成最精准一次冲刺'}
+];
+
+const EXAMS=[
+ {d:'2027-03-15',t:'省考笔试（约3月，观摩）',type:'exam'},
+ {d:'2027-04-25',date:'2027年4月下旬',t:'事业单位统考笔试｜实战①',type:'exam'},
+ {d:'2027-09-25',date:'2027年9月',t:'事业编补招笔试（实战②）',type:'exam'},
+ {d:'2027-10-15',date:'2027年10月中旬',t:'国考报名',type:'info'},
+ {d:'2027-11-28',t:'国考笔试（练手）',type:'exam'},
+ {d:'2028-03-18',t:'省考笔试（冲刺）',type:'exam'}
+];
+const INFO_CAL=[
+ {time:'2026年12月（现在）',site:'人社局 / 就业网 / 公务员网',what:'收藏网站、关注公众号，建立信息入口',how:'收藏3网站+2公众号'},
+ {time:'2027年1—2月',what:'省考公告与职位表',site:'福建省公务员考试录用网',how:'机械/材料+两年基层+厦门周边 筛选演练'},
+ {time:'2027年3月下旬',what:'上半年事业单位统考公告',site:'厦门人社局 + 福建就业网',filter:'厦门事业编管理/行政辅助/文职',how:'筛厦门岗位，避开执法外勤'},
+ {time:'2027年4月下旬',what:'事业编统考笔试',site:'—',how:'实战①上场'},
+ {time:'2027年8月下旬',what:'下半年补招公告',site:'厦门人社局 + 福建就业网',how:'筛厦门补招岗位'},
+ {time:'2027年9月',what:'补招笔试',site:'—',how:'实战②上场'},
+ {time:'2027年10月中旬',what:'国考报名',site:'国家公务员局',how:'选厦门/福建机械类，顺带报名'},
+ {time:'2027年11月底',what:'国考笔试',site:'—',how:'练手'},
+ {id:'',time:'2028年1—2月',what:'省考公告与职位表',site:'福建省公务员考试录用网',how:'机械/材料+两年基层+厦门周边，精准冲刺'},
+ {time:'2028年3月',what:'省考笔试',site:'—',how:'全年最关键一战'}
+];
+
+/* 统一时间节点源：驱动「临近提醒 / 倒计时 / 时间轴推进」。日期均为预估窗口，以官方公告为准。 */
+const TIMELINE_EVENTS=[
+ {d:'2026-12-01',t:'启动期：收藏网站、购入基础体系、做真题摸底',type:'info',site:'人社局 / 就业网 / 公务员网',act:'收藏3网站+2公众号，买粉笔980二手带讲义'},
+ {d:'2027-01-15',t:'省考公告与职位表发布（约1–2月）',type:'info',site:'福建省公务员考试录用网',act:'导出职位表，用机械/材料+两年基层+厦门周边做选岗演练'},
+ {d:'2027-03-14',t:'省考笔试（观摩，不强求）',type:'exam',site:'—',act:'观摩题型，不占用主攻精力'},
+ {d:'2027-03-25',t:'上半年事业单位统考公告（3月下旬）',type:'info',site:'厦门人社局 + 福建就业网',act:'筛厦门管理/行政辅助/文职岗，避开执法外勤'},
+ {d:'2027-04-25',t:'事业编统考笔试 · 实战①',type:'exam',site:'—',act:'第一次编制内实战，上场拿真实分数'},
+ {d:'2027-08-25',t:'下半年事业单位补招公告（8月下旬）',type:'info',site:'厦门人社局 + 福建就业网',act:'每周查2次补招公告，当天完成岗位筛选'},
+ {d:'2027-09-25',t:'补招笔试 · 实战②',type:'exam',site:'—',act:'第二次事业编上场'},
+ {d:'2027-10-15',t:'国考报名（10月中旬）',type:'info',site:'国家公务员局',act:'选厦门/福建机械类，顺带报名，不加备考线'},
+ {d:'2027-11-28',t:'国考笔试（练手，11月底）',type:'exam',site:'—',act:'练手，考完立即切省考整卷'},
+ {d:'2028-01-15',t:'省考公告与职位表（约1–2月）',type:'info',site:'福建省公务员考试录用网',act:'精准筛机械/材料+两年基层+厦门周边，备齐报名材料'},
+ {d:'2028-03-18',t:'省考笔试 · 冲刺上岸（3月）',type:'exam',site:'—',act:'套题模考+错题复盘，保持手感'}
+];
+let focusPhaseId=null; // 学习安排页当前聚焦阶段；null=跟随今天自动定位
+
+const WEEKLY=[
+ ['周一','1h','方法课：1个行测模块方法精讲 30min + 当堂练习 25min + 错题标注 5min'],
+ ['周二','1h','限时练：资料分析2组限时 + 复盘错题（写错因+正确思路）'],
+ ['周三','1h','方法课：判断推理/言语理解 30min + 对应练习 25min + 标注 5min'],
+ ['周四','1h','申论小题1道（概括/对策/分析）40min + 复盘 20min'],
+ ['周五','1h','混合限时练：行测薄弱模块 + 错题回看（只复盘不学新）'],
+ ['周六','2h','模块快30–40min×2（资料分析+判断推理）+ 申论小题40–50min；结束写3条收获'],
+ ['周日','2h','整卷/专项限时1块 + 申论小题组合 + 本周错题总复盘 + 周检查表打勾']
+];
+
+const FLOWSTEPS=[
+ ['①','明确模块','整块只攻一个模块，不来回切换'],
+ ['②','方法/限时','25–40min：跟方法课或严格计时做题'],
+ ['③','对应练习','25–40min：立刻用刚学的方法练同类题'],
+ ['④','错题标注','5min：每道错题写「错因+正确思路」'],
+ ['⑤','三条收获','结束前写下本块3条收获，沉淀记忆']
+];
+const FRAGMENTS=['刷10–15道行测小题（不追求新题）','听/看今日时政要点','翻看公基高频卡片','过错题标签，只看不纠结','浏览岗位公告标题（不深读）'];
+
+const MATERIALS=[
+ ['粉笔980系统班方法精讲（闲鱼二手带讲义）','约200–500元','底座·必买','先跟满4–6周；讲“怎么做题”的旧视频可用'],
+ ['官方低价纯课版（备选）','视活动','底座·必买','买不到二手时的替代'],
+ ['粉笔/华图APP 最新真题','免费','真题·必买','整卷模考必须用最新福建真题'],
+ ['公基高频精简资料（法律/政治/经济）','约30–80元','公基·必买','不买长课，碎片时间用'],
+ ['资料分析单科课（高照/花生十三）','几十元','单科·可选','发现跟不上再买'],
+ ['判断推理单科课（花生十三/钩不了沉/龙飞）','几十元','单科·可选','按缺口选一位'],
+ ['言语理解单科课（阿里木江/郭熙）','几十元','单科·可选','按缺口选一位'],
+ ['申论课（闽胜1168福建本土优先；入门袁东/白鹭）','几十–百元','申论·可选','基础期只练小题'],
+ ['省情省况 / 公基三色笔记 / 时政320题 / 福建近一年时政','约50–150元','本土·可选','替换旧视频中的过期部分'],
+ ['全家桶 / 厚题库书 / 线下全程班 / 协议班 / 押题密卷','高','不买','前期一律不碰，拖延严重才考虑督学/自习室']
+];
+
+const SITES=[
+ ['厦门市人社局','hrss.xm.gov.cn','事业单位招聘公告（主战场）'],
+ ['福建就业网','fj99.org.cn','事业单位统考/补招'],
+ ['福建省公务员考试录用网','官网','省考公告与职位表'],
+ ['国家公务员局','官网','国考报名']
+];
+
+const JOBS={
+ pri:['厦门事业单位 管理岗','行政辅助岗','文职岗','综合管理岗','省考中机械类/材料类+两年基层+厦门周边限制岗'],
+ keep:['厦门周边城市（泉州/漳州/福州等）机械类岗位','专业大类可报的综合管理类','历年竞争比偏低的限制条件岗'],
+ avoid:['执法外勤','市场监管一线','两办','组织部','发改等高强度岗位']
+};
+
+const WEEKLY_CK=[
+ '工作日5天，每天深度学习满1小时',
+ '周末两天各完成2小时模块训练',
+ '每整块结束写下3条收获',
+ '本周错题全部完成「错因+正确思路」复盘',
+ '申论小题至少练3道（概括/对策/分析）',
+ '碎片时间只做低强度任务，未挤占深度时间',
+ '查看了本周的公告/信息节点',
+ '本周日完成一次整卷或专项限时模考',
+ '更新选岗表 / 资料清单',
+ '完成本周复盘，给下周定1个改进点'
+];
+
+const MILESTONES=[
+ ['2026.12—2027.1','启动期','完成方法精讲入门，建好错题本与信息入口'],
+ ['2027.2—3','演练期','完成一次选岗演练，明确可报岗位清单'],
+ ['2027.4—5','实战①','第一次事业编上场，拿到真实分数反馈'],
+ ['2027.6—8','补强期','薄弱模块专项提升，形成稳定正确率'],
+ ['2027.9—10','实战②','第二次事业编上场 + 国考报名'],
+ ['2027.11—12','冲刺启动','国考练手完成，进入省考整卷模考节奏'],
+ ['2028.1—3','冲刺期','省考精准冲刺，目标上岸']
+];
+
+const RISKS=[
+ ['启动期乱买课','买线下全程班/协议班被套','先买线上体系跟满4–6周再评估'],
+ ['职位表看不懂','基层经历认定不清、错过岗位','打电话问招录单位，以官方认定为准'],
+ ['错过报名公告','公告期没刷到，错失机会','日历提醒+公告期每天早晚各刷一次'],
+ ['考后松懈断档','4月实战后停摆两个月','设最低保底量：每周1整卷+3小题'],
+ ['国考分散精力','把练手当主力，偏航','只花报名当天选岗时间，不加备考线'],
+ ['时间被工作挤占','加班导致深度时间不足','用碎片时间补低强度任务，整块时间优先保住'],
+ ['冲刺期学新知识','打乱节奏、信心受挫','只做套题+复盘，不开新方法课'],
+ ['全年无岗可报','专业限制卡死','保底厦门周边机械类岗位，提前备好材料']
+];
+
+const FLOW_FULL=[
+ ['2026.12—2027.1','方法精讲入门','—','建错题本/收藏网站','启动','跟课+分块练'],
+ ['2027.2—3','强化刷题','省考职位表筛选演练','省考3月笔试','演练','限时刷题+申论小题'],
+ ['2027.4—5','行测+公基碎片','事业编报名','4月下旬统考笔试','实战①','主攻事业编'],
+ ['2027.6—8','薄弱专项补强','8月下旬补招公告','—','补强','只补缺口单科'],
+ ['2027.9—10','保持9h节奏','9月补招/10月国考报名','9月补招笔试','实战②','国考不单独开线'],
+ ['2027.11—12','省考整卷模考','省考公告预热','11月底国考笔试','冲刺启动','错题复盘为主'],
+ ['2028.1—3','套题模考+复盘','1—2月省考公告筛选','3月省考笔试','冲刺','保持手感不学新']
+];
+
+/* =========================================================
+   工具函数
+   ========================================================= */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseISO=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const cnWeek=['周日','周一','周二','周三','周四','周五','周六'];
+const todayISO=()=>iso(new Date());
+function addDays(s,n){const d=parseISO(s);d.setDate(d.getDate()+n);return iso(d)}
+function phaseOf(s){for(const p of PHASES){if(s>=p.start&&s<=p.end)return p}return s<PHASES[0].start?PHASES[0]:PHASES[PHASES.length-1]}
+function phaseStatus(p,s){return s<p.start?'before':s>p.end?'after':'now'}
+function daysTo(s){return Math.round((parseISO(s)-parseISO(todayISO()))/86400000)}
+function nextEvents(from,n){return TIMELINE_EVENTS.filter(e=>e.d>=from).sort((a,b)=>a.d<b.d?-1:1).slice(0,n||3)}
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+const DEF_STATE={checkins:{},reports:[],custom:{},notes:[],weekly:{},plans:{},pomodoro:{sessions:[]},mistakes:[]};
+let state=load();
+function load(){try{return Object.assign({},JSON.parse(JSON.stringify(DEF_STATE)),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return JSON.parse(JSON.stringify(DEF_STATE))}}
+function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+
+/* 每日计划时长：默认工作日1h / 周末2h，可被单独设定覆盖 */
+function isWeekendISO(s){const w=parseISO(s).getDay();return w===0||w===6}
+function defaultHours(s){return isWeekendISO(s)?2:1}
+function plannedHours(s){return (state.plans&&state.plans[s]!==undefined)?state.plans[s]:defaultHours(s)}
+/* 实际学习时长 = 秒表专注 + 手动汇报（同一天两者相加） */
+function focusMinutesOf(s){return (state.pomodoro&&state.pomodoro.sessions||[]).filter(x=>x.date===s).reduce((a,b)=>a+(b.seconds!==undefined?b.seconds/60:(b.minutes||0)),0)}
+function effectiveHours(s){
+  const c=state.checkins[s]||{};
+  const focus=focusMinutesOf(s)/60;
+  const reported=c.hours||0;
+  return focus+reported; // 番茄钟与汇报若并存，视为两段不同记录
+}
+
+/* =========================================================
+   任务生成（核心：动态规划）
+   ========================================================= */
+function baseTasks(dateISO){
+  const d=parseISO(dateISO), w=d.getDay(), weekend=w===0||w===6;
+  const p=phaseOf(dateISO);
+  let t=[];
+  const label=weekend?'周末2h':'工作日1h';
+  if(p.id==='p1'){
+    t=[{title:'【方法课】行测一个模块 方法精讲 30min',tag:'study'},
+       {title:'【对应练习】当堂练习 25min + 错题标注 5min',tag:'study'}];
+    if(weekend){t=[{title:'【模块块1】资料分析 限时训练 35min',tag:'weekend'},
+       {title:'【模块块2】判断推理 限时训练 35min',tag:'weekend'},
+       {title:'【申论】小题1道（概括/对策/分析）45min + 3条收获',tag:'shen'}]}
+  }else if(p.id==='p2'){
+    t=[{title:'【限时刷题】薄弱模块2组 + 错题复盘',tag:'study'},
+       {title:'【申论】小题1道，不碰大作文',tag:'shen'}];
+    if(weekend){t=[{title:'【模块限时】行测分模块2块（各35min）',tag:'weekend'},
+       {title:'【申论】概括/对策/分析 小题组合 45min',tag:'shen'}]}
+  }else if(p.id==='p3'){
+    t=[{title:'【行测】限时练1组 + 复盘',tag:'study'},
+       {title:'【公基碎片】法律/政治/经济 高频点卡片',tag:'study'}];
+    if(weekend){t=[{title:'【整卷手感】行测限时整卷/专项 60min',tag:'weekend'},
+       {title:'【申论】小题1道 + 3条收获',tag:'shen'}]}
+  }else if(p.id==='p4'){
+    t=[{title:'【专项补强】薄弱模块TOP1 训练 + 单科课片段',tag:'study'},
+       {title:'【保持手感】行测限时1组 + 申论小题',tag:'shen'}];
+    if(weekend){t=[{title:'【专项块】薄弱模块 限时2块（各35min）',tag:'weekend'},
+       {title:'【申论】小题组合 45min + 周复盘',tag:'shen'}]}
+  }else if(p.id==='p5'){
+    t=[{title:'【保持节奏】行测限时练 + 错题复盘',tag:'study'},
+       {title:'【公基碎片】高频点翻卡',tag:'study'}];
+    if(weekend){t=[{title:'【整卷】行测限时整卷 60min',tag:'weekend'},
+       {title:'【申论】小题1道 + 3条收获',tag:'shen'}]}
+  }else if(p.id==='p6'){
+    t=[{title:'【错题复盘】本周错题按模块重排回顾',tag:'study'},
+       {title:'【申论】小题组合 20min',tag:'shen'}];
+    if(weekend){t=[{title:'【省考整卷】行测整卷严格计时（周末上午）',tag:'weekend'},
+       {title:'【申论】小题组合 + 整卷复盘',tag:'shen'}]}
+  }else{
+    t=[{title:'【套题复盘】行测套题错题回顾，不学新东西',tag:'study'},
+       {title:'【申论】小题组合保持手感',tag:'shen'}];
+    if(weekend){t=[{title:'【冲刺模考】省考行测整卷严格计时',tag:'weekend'},
+       {title:'【申论】小题组合 + 错题总复盘',tag:'shen'}]}
+  }
+  t.push({title:`【信息节点】查看今日是否有公告/报名（${label}之外，碎片完成）`,tag:'info'});
+
+  // 注入动态补强任务：根据最近汇报的薄弱模块
+  const weak=aggregateWeak();
+  if(weak.length){
+    t.splice(1,0,{title:`【动态补强】针对「${weak[0].name}」加练1组（系统根据汇报生成）`,tag:'fix'});
+  }
+  // 若上一天几乎没学，注入追赶任务
+  const y=addDays(dateISO,-1), yc=state.checkins[y];
+  if(yc&&yc.status==='none'){
+    t.push({title:'【追赶】昨日断档，今天补一组基础限时练（降低门槛）',tag:'fix'});
+  }
+  return t;
+}
+function tasksFor(dateISO){
+  const arr=baseTasks(dateISO);
+  const custom=(state.custom[dateISO]||[]);
+  return arr.concat(custom.map(c=>({title:c.title,tag:c.tag||'study',custom:true,id:c.id})));
+}
+function taskId(dateISO,idx){return dateISO+'#'+idx}
+
+/* 汇总薄弱模块：从汇报文本提取，近3次加权 */
+function aggregateWeak(){
+  const map={};
+  state.reports.slice(-3).forEach(r=>{
+    (r.weakModules||[]).forEach(m=>{map[m]=(map[m]||0)+1});
+    if(r.freeWeak){const hit=MODULES.filter(m=>r.freeWeak.includes(m));hit.forEach(m=>map[m]=(map[m]||0)+1)}
+  });
+  // 待复习错题按模块加权（越多错题越可能是薄弱点）
+  (state.mistakes||[]).filter(m=>m.status!=='mastered').slice(-15).forEach(m=>{
+    if(m.module)map[m.module]=(map[m.module]||0)+0.5;
+  });
+  return Object.entries(map).map(([name,n])=>({name,n})).sort((a,b)=>b.n-a.n);
+}
+
+/* =========================================================
+   汇报解析
+   ========================================================= */
+function parseReport(text){
+  const t=text||'', low=t.toLowerCase();
+  const mods=MODULES.filter(m=>t.includes(m));
+  let status='partial';
+  if(/全部完成|都完成|做完了|完成了全部|顺利/.test(t))status='done';
+  if(/没学|没做|几乎没|断档|加班|摆烂|拖了|没时间/.test(t))status='none';
+  let hours=1;
+  const hm=t.match(/(\d+(?:\.\d+)?)\s*(?:小时|h)/i);
+  const mm=t.match(/(\d+)\s*分钟/);
+  if(hm)hours=parseFloat(hm[1]); else if(mm)hours=parseFloat(mm[1])/60;
+  let freeWeak='';
+  const wm=t.match(/(?:错|慢|不会|没懂|卡|薄弱|不行|差)[^\n，。；]{0,20}/g);
+  if(wm)freeWeak=wm.join('；');
+  const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  return{status,hours:Math.max(0,Math.min(8,hours)),modules:mods,weakModules:mods.filter(m=>new RegExp(escRe(m)+'[^。；\\n]{0,12}(?:错|慢|不会|没懂|卡|薄弱|差)').test(t)),freeWeak,text:t};
+}
+
+/* =========================================================
+   学习秒表（正计时）
+   elapsedSec = 本段累计秒数；running = 是否计时中
+   ========================================================= */
+let pomo={timer:null,elapsedSec:0,running:false,lastTick:null};
+function fmtStopwatch(sec){
+  const h=Math.floor(sec/3600), m=Math.floor((sec%3600)/60), s=sec%60;
+  return `${pad(h)}:${pad(m)}:${pad(s)}`;
+}
+function pomoRender(){
+  $('#pomoDisplay').textContent=fmtStopwatch(pomo.elapsedSec);
+  const st=$('#pomoState');
+  if(pomo.running){st.textContent='🔴 计时中 · 结束后自动计入统计';st.className='timer-state live'}
+  else if(pomo.elapsedSec>0){st.textContent='⏸ 已暂停 · 可继续或结束记录';st.className='timer-state'}
+  else{st.textContent='准备就绪 · 按下开始即视为学习';st.className='timer-state'}
+  $('#pomoStart').disabled=pomo.running;
+  $('#pomoPause').disabled=!pomo.running;
+  $('#pomoContinue').disabled=pomo.running||pomo.elapsedSec<=0;
+  $('#pomoStop').disabled=pomo.elapsedSec<=0;
+}
+function pomoInitDisplay(){
+  clearInterval(pomo.timer);pomo.timer=null;pomo.running=false;pomo.elapsedSec=0;pomo.lastTick=null;
+  pomoRender();
+}
+function pomoStart(){
+  if(pomo.running)return;
+  pomo.running=true;pomo.lastTick=Date.now();
+  pomo.timer=setInterval(()=>{
+    const now=Date.now();
+    pomo.elapsedSec+=Math.floor((now-pomo.lastTick)/1000);
+    pomo.lastTick=now;
+    pomoRender();
+  },1000);
+  pomoRender();
+}
+function pomoPause(){
+  if(!pomo.running)return;
+  const now=Date.now();
+  pomo.elapsedSec+=Math.floor((now-pomo.lastTick)/1000);
+  pomo.lastTick=null;
+  clearInterval(pomo.timer);pomo.timer=null;pomo.running=false;pomoRender();
+}
+function pomoContinue(){if(!pomo.running&&pomo.elapsedSec>0)pomoStart()}
+function pomoRecord(sec){
+  if(sec<=0)return;
+  state.pomodoro=state.pomodoro||{sessions:[]};
+  state.pomodoro.sessions.push({date:todayISO(),seconds:sec,at:Date.now()});
+  save();pomoInitDisplay();renderToday();renderCalendar();
+  const min=(sec/60).toFixed(1);
+  botMsg(`⏱ 本次专注 <b>${fmtStopwatch(sec)}（${min} 分钟）</b>已计入今日学习时长与本周统计。当前累计 <b>${(focusMinutesOf(todayISO())).toFixed(1)} 分钟</b>。`,true);
+  $('#msgs').scrollTop=1e9;
+}
+function pomoStop(){
+  if(pomo.elapsedSec<=0)return;
+  if(pomo.running)pomoPause();
+  pomoRecord(pomo.elapsedSec);
+}
+function pomoReset(){pomoInitDisplay()}
+function renderPomoStats(){
+  const t=todayISO(), fm=focusMinutesOf(t), ph=plannedHours(t);
+  $('#pomoTodayMin').textContent=fm.toFixed(1);
+  $('#pomoSessions').textContent=(state.pomodoro.sessions||[]).filter(x=>x.date===t).length;
+  const pct=ph>0?Math.round(fm/(ph*60)*100):0;
+  $('#pomoGoalPct').textContent=pct+'%';
+}
+
+/* =========================================================
+   错题本
+   ========================================================= */
+let mistFilterStatus='all', mistFilterModule='', reviewCurrent=null;
+function mistById(id){return (state.mistakes||[]).find(m=>m.id===id)}
+function renderMistakes(){
+  const all=state.mistakes||[];
+  $('#mistTotal').textContent=all.length;
+  $('#mistPending').textContent=all.filter(m=>m.status!=='mastered').length;
+  $('#mistMastered').textContent=all.filter(m=>m.status==='mastered').length;
+  // 模块分布
+  const dist={};all.forEach(m=>{if(m.module)dist[m.module]=(dist[m.module]||0)+1});
+  const dk=Object.keys(dist).sort((a,b)=>dist[b]-dist[a]);
+  $('#mistModuleStats').innerHTML=dk.length?dk.map(k=>{
+    const pct=Math.round(dist[k]/all.length*100);
+    return `<div style="margin-bottom:9px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>${esc(k)}</span><span style="color:var(--muted)">${dist[k]}题</span></div><div class="progress" style="height:8px;margin:0"><i style="width:${pct}%"></i></div></div>`;
+  }).join(''):'<div class="sub">暂无错题记录</div>';
+  // 列表
+  let list=all.slice().reverse();
+  if(mistFilterStatus==='pending')list=list.filter(m=>m.status!=='mastered');
+  if(mistFilterStatus==='mastered')list=list.filter(m=>m.status==='mastered');
+  if(mistFilterModule)list=list.filter(m=>m.module===mistFilterModule);
+  const box=$('#mistList');
+  if(!list.length){box.innerHTML='<div class="mist-empty">没有符合条件的错题。<br><br>点击右上角「＋ 记一道错题」开始积累。</div>';return}
+  box.innerHTML='';
+  list.forEach(m=>{
+    const mastered=m.status==='mastered';
+    const el=document.createElement('div');el.className='mist-item'+(mastered?' mastered':'');
+    el.innerHTML=`<div class="mh">
+        <div class="mq">${esc(m.q||'（未填题干）')}</div>
+        <div class="ma">
+          <button class="mini-btn ${mastered?'':'del'}" data-act="toggle" data-id="${m.id}">${mastered?'↺ 恢复待复习':'✅ 标为已掌握'}</button>
+          <button class="mini-btn del" data-act="edit" data-id="${m.id}">✎ 编辑</button>
+          <button class="mini-btn del" data-act="del" data-id="${m.id}">🗑</button>
+        </div>
+      </div>
+      <div class="mbody">
+        <div class="msec wrong"><b>❌ 错因</b>${esc(m.wrong||'—')}</div>
+        <div class="msec right"><b>✅ 正确思路</b>${esc(m.right||'—')}</div>
+      </div>
+      <div class="mmeta"><span class="tag pri">${esc(m.module||'未分类')}</span><span>记录于 ${esc(m.date||'—')}</span>${mastered?'<span style="color:var(--green)">已掌握</span>':'<span style="color:var(--amber)">待复习</span>'}</div>`;
+    box.appendChild(el);
+  });
+  box.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>mistAction(b.dataset.act,b.dataset.id));
+}
+function mistAction(act,id){
+  const m=mistById(id);if(!m)return;
+  if(act==='toggle'){m.status=m.status==='mastered'?'pending':'mastered';save();renderMistakes();renderToday()}
+  else if(act==='edit'){openMistModal(m)}
+  else if(act==='del'){if(confirm('确定删除这道错题？')){state.mistakes=state.mistakes.filter(x=>x.id!==id);save();renderMistakes();renderToday()}}
+}
+function openMistModal(m){
+  $('#mistModalTitle').textContent=m?'✎ 编辑错题':'📕 记一道错题';
+  $('#mistModule').innerHTML=MODULES.map(x=>`<option value="${x}">${x}</option>`).join('');
+  $('#mistModule').value=m?m.module:MODULES[0];
+  $('#mistQ').value=m?m.q||'':'';
+  $('#mistWrong').value=m?m.wrong||'':'';
+  $('#mistRight').value=m?m.right||'':'';
+  $('#mistStatus').value=m?m.status:'pending';
+  $('#mistModal').dataset.editId=m?m.id:'';
+  $('#mistModal').classList.add('open');
+}
+function saveMistake(){
+  const q=$('#mistQ').value.trim(), wrong=$('#mistWrong').value.trim(), right=$('#mistRight').value.trim();
+  if(!q&&!wrong){alert('至少填写题干摘要或错因');return}
+  const editId=$('#mistModal').dataset.editId;
+  const data={module:$('#mistModule').value,q,wrong,right,status:$('#mistStatus').value};
+  if(editId){const m=mistById(editId);if(m)Object.assign(m,data)}
+  else{state.mistakes.push(Object.assign({id:'m_'+Date.now(),date:todayISO()},data))}
+  save();$('#mistModal').classList.remove('open');
+  renderMistakes();renderToday();
+  botMsg(`📕 错题已保存${editId?'更新':'记录'}：模块 <b>${data.module}</b>，已纳入薄弱分析，后续任务会自动补强。`,true);
+  $('#msgs').scrollTop=1e9;
+}
+function drawReview(){
+  const pool=(state.mistakes||[]).filter(m=>m.status!=='mastered');
+  if(!pool.length){$('#reviewMeta').textContent='暂无待复习错题';$('#reviewQ').textContent='所有错题都已掌握，或还没记录错题';$('#reviewReveal').className='reveal';reviewCurrent=null;return}
+  reviewCurrent=pool[Math.floor(Math.random()*pool.length)];
+  $('#reviewMeta').textContent=`待复习 ${pool.length} 题 · 抽中模块：${reviewCurrent.module||'未分类'}`;
+  $('#reviewQ').textContent=reviewCurrent.q||'（未填题干）';
+  $('#reviewWrong').textContent=reviewCurrent.wrong||'—';
+  $('#reviewRight').textContent=reviewCurrent.right||'—';
+  $('#reviewReveal').className='reveal';
+}
+function reviewGot(){
+  if(!reviewCurrent)return;
+  const m=mistById(reviewCurrent.id);if(m){m.status='mastered';save();renderMistakes();renderToday()}
+  botMsg(`✅ 「${esc(reviewCurrent.q||'该题')}」已标记为掌握。`,true);
+  drawReview();
+}
+
+/* =========================================================
+   渲染：今日
+   ========================================================= */
+function renderToday(){
+  const now=new Date(), tISO=todayISO(), p=phaseOf(tISO);
+  $('#todayDate').textContent=`${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日 ${cnWeek[now.getDay()]}`;
+  $('#todayPhase').textContent=`${p.name} · ${p.range}`;
+  const dateStr=`${pad(now.getMonth()+1)}月${pad(now.getDate())}日`;
+  const hour=now.getHours();
+  $('#greet').textContent=hour<12?'早上好，今天也要向编制靠近一点 💪':hour<18?'下午好，保持节奏，稳稳推进 🌱':'晚上好，复盘一下今天的收获吧 🌙';
+
+  const tasks=tasksFor(tISO), done=(state.checkins[tISO]||{}).done||[];
+  const box=$('#todayTasks'); box.innerHTML='';
+  tasks.forEach((tk,i)=>{
+    const id=taskId(tISO,i), on=done.includes(id);
+    const el=document.createElement('div'); el.className='task'+(on?' done':'');
+    el.innerHTML=`<div class="chk ${on?'on':''}" data-id="${esc(id)}">${on?'✓':''}</div>
+      <div class="t-body"><div class="t-title">${esc(tk.title)}</div>
+      <div class="t-meta"><span class="pill ${tk.tag}">${tagName(tk.tag)}</span>${tk.custom?'<span>临时任务</span>':''}</div></div>
+      ${tk.custom?`<button class="t-del" data-del="${esc(tk.id)}">×</button>`:''}`;
+    box.appendChild(el);
+  });
+  box.querySelectorAll('.chk').forEach(c=>c.onclick=()=>toggleTask(c.dataset.id));
+  box.querySelectorAll('.t-del').forEach(b=>b.onclick=()=>delCustom(b.dataset.del));
+
+  const doneCnt=done.filter(id=>id.startsWith(tISO+'#')).length;
+  const pct=tasks.length?Math.round(doneCnt/tasks.length*100):0;
+  $('#todayBar').style.width=pct+'%';
+  $('#todayProgTxt').textContent=`任务进度 ${doneCnt} / ${tasks.length}  ·  ${pct}%`;
+  const target=plannedHours(tISO), actual=effectiveHours(tISO), fm=focusMinutesOf(tISO);
+  $('#todayTime').textContent=`计划 ${target}h · 已学 ${actual.toFixed(1)}h（番茄 ${fm}min）`;
+
+  // 明天
+  const t2=addDays(tISO,1), p2=phaseOf(t2), tsk2=tasksFor(t2);
+  const box2=$('#tomorrowTasks'); box2.innerHTML='';
+  tsk2.slice(0,5).forEach(tk=>{
+    const el=document.createElement('div');el.className='task';
+    el.innerHTML=`<div class="t-body"><div class="t-title" style="font-weight:500">${esc(tk.title)}</div></div>`;
+    box2.appendChild(el);
+  });
+  box2.insertAdjacentHTML('afterbegin',`<div class="sub" style="margin-bottom:8px">${p2.name} · ${p2.range} · 计划 ${plannedHours(t2)}h</div>`);
+
+  renderStats(); renderHistory(); renderPomoStats();
+}
+function tagName(t){return{study:'方法/练习',weekend:'周末模块块',shen:'申论',info:'信息',fix:'动态补强'}[t]||t}
+function toggleTask(id){
+  const t=todayISO(); const c=state.checkins[t]||{done:[],hours:0,status:''};
+  c.done=c.done||[]; const i=c.done.indexOf(id);
+  if(i>=0)c.done.splice(i,1);else c.done.push(id);
+  state.checkins[t]=c;save();renderToday();renderCalendar();
+}
+function delCustom(id){
+  const t=todayISO();state.custom[t]=(state.custom[t]||[]).filter(c=>c.id!==id);save();renderToday();
+}
+function renderStats(){
+  const tISO=todayISO();
+  // 本周已学（番茄钟 + 汇报）
+  const d=new Date(),day=(d.getDay()+6)%7,mon=addDays(tISO,-day);
+  let w=0;for(let i=0;i<7;i++){w+=effectiveHours(addDays(mon,i))}
+  $('#stWeek').textContent=w.toFixed(1);
+  // 连续打卡（有学习时长或有勾选任务即算）
+  const active=s=>effectiveHours(s)>0||((state.checkins[s]||{}).done||[]).length>0;
+  let streak=0,cursor=tISO;
+  if(!active(cursor))cursor=addDays(cursor,-1);
+  while(active(cursor)){streak++;cursor=addDays(cursor,-1)}
+  $('#stStreak').textContent=streak;
+  // 累计完成
+  let done=0;Object.values(state.checkins).forEach(c=>{done+=(c.done||[]).length});
+  $('#stDone').textContent=done;
+  // 距离省考
+  const exam=parseISO('2028-03-18'), dif=Math.ceil((exam-new Date())/864e5);
+  $('#stDay').textContent=dif>0?dif:'已到';
+}
+function renderHistory(){
+  const box=$('#historyList');
+  if(!state.reports.length){box.innerHTML='<div class="sub">还没有汇报记录。点击上方「汇报今日学习」开始积累你的历程。</div>';return}
+  box.innerHTML='';
+  state.reports.slice().reverse().slice(0,20).forEach(r=>{
+    const el=document.createElement('div');el.className='hist';
+    const mods=(r.modules||[]).map(m=>`<span class="tag pri">${esc(m)}</span>`).join('');
+    const weak=(r.weakModules||[]).map(m=>`<span class="tag avoid">薄弱:${esc(m)}</span>`).join('');
+    el.innerHTML=`<div class="hd"><span>${esc(r.date)}</span><span>${esc(r.status||'')} · ${r.hours||0}h</span></div>
+      <div class="ht">${esc(r.text||'（完成打卡）')}</div>
+      <div class="tags">${mods}${weak}${r.freeWeak?`<span class="tag avoid">${esc(r.freeWeak)}</span>`:''}</div>`;
+    box.appendChild(el);
+  });
+}
+
+/* =========================================================
+   日历
+   ========================================================= */
+let calY,calM;
+function initCal(){const n=new Date();calY=n.getFullYear();calM=n.getMonth()}
+function renderCalendar(){
+  $('#calTitle').textContent=`${calY}年 ${calM+1}月`;
+  const first=new Date(calY,calM,1), start=(first.getDay()+0)%7;
+  const days=new Date(calY,calM+1,0).getDate(), prevDays=new Date(calY,calM,0).getDate();
+  const grid=$('#calGrid');grid.innerHTML='';
+  ['日','一','二','三','四','五','六'].forEach(w=>{const e=document.createElement('div');e.className='caldow';e.textContent=w;grid.appendChild(e)});
+  const cells=[];
+  for(let i=0;i<start;i++)cells.push({d:prevDays-start+1+i,other:true,iso:iso(new Date(calY,calM-1,prevDays-start+1+i))});
+  for(let i=1;i<=days;i++)cells.push({d:i,iso:iso(new Date(calY,calM,i))});
+  while(cells.length%7)cells.push({d:cells.length-start-days+1,other:true,iso:iso(new Date(calY,calM+1,cells.length-start-days+1))});
+  const tISO=todayISO();
+  cells.forEach(c=>{
+    const el=document.createElement('div');el.className='cel'+(c.other?' other':'')+(c.iso===tISO?' today':'');
+    const evs=eventsOn(c.iso);const dots=new Set(evs.map(e=>e.type));
+    if(state.checkins[c.iso]&&(state.checkins[c.iso].hours||0)>0)dots.add('check');
+    el.innerHTML=`<div class="dnum">${c.d}</div><div class="dots">${[...dots].map(t=>`<i class="dot ${t}"></i>`).join('')}</div>
+      <div>${evs.slice(0,2).map(e=>`<div class="ev ${e.type}">${esc(e.t)}</div>`).join('')}</div>`;
+    el.onclick=()=>showCalDetail(c.iso,evs);
+    grid.appendChild(el);
+  });
+}
+function eventsOn(s){
+  const out=[];
+  EXAMS.forEach(e=>{if(e.d===s)out.push({t:e.t,type:e.type})});
+  PHASES.forEach(p=>{if(p.start===s)out.push({t:'◆ '+p.name+'开始',type:'study'})});
+  // 关键节点
+  const key={'2027-03-25':'上半年统考公告?','2027-08-25':'下半年补招公告?','2027-10-15':'国考报名','2028-01-20':'省考公告?'};
+  if(key[s])out.push({t:key[s],type:'info'});
+  return out;
+}
+function showCalDetail(s,evs){
+  const box=$('#calDetail');box.style.display='block';
+  const ck=state.checkins[s];
+  box.innerHTML=`<b>${s}</b> · ${phaseOf(s).name}<br>节点：${evs.length?evs.map(e=>esc(e.t)).join('、'):'无特殊节点'}<br>打卡：${ck?`已记录 ${ck.hours||0} 小时，完成 ${(ck.done||[]).length} 项`:'未打卡'}`;
+}
+
+/* =========================================================
+   静态表格渲染
+   ========================================================= */
+function tagCls(label){if(label.includes('必买'))return 'must';if(label.includes('可选'))return 'opt';if(label.includes('不买'))return 'no';return ''}
+
+/* 学习安排页：阶段聚焦。默认跟随今天所在阶段，可点选其他阶段查看 */
+function renderPhaseFocus(){
+  const t=todayISO(), auto=phaseOf(t);
+  const fp=focusPhaseId?PHASES.find(p=>p.id===focusPhaseId)||auto:auto;
+  const tabs=$('#studyPhaseTabs');
+  if(tabs)tabs.innerHTML=PHASES.map(p=>`<button data-fp="${p.id}" class="${p.id===fp.id?'on':''} ${p.id===auto.id?'now':''}">${esc(p.name)}<span style="opacity:.65;font-weight:500"> · ${p.range}</span></button>`).join('');
+  const mock=p=>p.id==='p1'?'一套真题摸底':p.id==='p2'?'申论小题限时':p.id==='p6'||p.id==='p7'?'每周1套行测整卷计时':'专项/整卷限时';
+  const st=phaseStatus(fp,t);
+  const badge=st==='now'?'<span class="now-tag">▶ 当前所在</span>':st==='after'?'<span class="now-tag" style="background:var(--muted)">已结束</span>':'<span class="now-tag" style="background:var(--teal)">未开始</span>';
+  const box=$('#phaseFocusBox');
+  if(box)box.innerHTML=`<div class="focus-card">
+    <h3>${esc(fp.name)} ${badge}<span style="font-size:12px;color:var(--muted);font-weight:500">${fp.range}</span></h3>
+    <div class="fc-theme">🎯 本阶段主题：${esc(fp.theme)}</div>
+    <div class="fc-grid">
+      <div><b>📖 学习重点</b>${esc(fp.study)}</div>
+      <div><b>📝 真题 / 模考</b>${esc(mock(fp))}</div>
+      <div><b>🔍 信息 / 报名动作</b>${esc(fp.info)}</div>
+      <div><b>🎯 考试节点</b>${esc(fp.exam)}</div>
+      <div><b>🎒 提前准备</b>${esc(fp.prep)}</div>
+      <div><b>⚠️ 风险与应对</b>${esc(fp.risk)}</div>
+    </div></div>`;
+}
+
+/* 岗位查询页：临近节点提醒（按今天日期自动推进） */
+function renderUpcoming(){
+  const t=todayISO(), nowP=phaseOf(t);
+  const evts=nextEvents(t,3), box=$('#upcomingBox');
+  if(!box)return;
+  let html='';
+  if(evts.length){
+    const n=evts[0], d=daysTo(n.d);
+    const urgent=d<=45;
+    html+=`<div class="up-card ${urgent?'urgent':''}">
+      <div class="up-h">⏰ 下一个关键节点 ${urgent?'· 临近，请重点关注':''}</div>
+      <div class="up-t">${esc(n.t)}</div>
+      <div class="up-m"><span class="cd">${d<=0?'今天':d+' 天'}</span>后 · 预估日期 ${n.d} · ${n.type==='exam'?'🎯 考试':'🔍 公告/报名'}<br>
+        信息源：${esc(n.site)}<br>✅ 该做：${esc(n.act)}</div></div>`;
+    if(evts.length>1){
+      html+=`<div style="font-size:12px;color:var(--muted);margin:6px 0 10px;font-weight:700">再往后的节点：</div>`;
+      html+=evts.slice(1).map(e=>`<div class="ck-item" style="cursor:default;margin-bottom:5px"><span style="color:var(--brand);font-weight:800">${daysTo(e.d)} 天后</span>　${esc(e.t)} <span style="color:var(--muted)">· ${e.d}</span></div>`).join('');
+    }
+  }else{
+    html=`<div class="up-card"><div class="up-h">📌 全部节点已结束</div><div class="up-m">备考周期已走完，祝上岸！</div></div>`;
+  }
+  html+=`<div class="note blue" style="margin-top:12px">📍 <b>当前阶段「${esc(nowP.name)}」的信息动作：</b>${esc(nowP.info)}</div>
+  <div class="note">⏳ 所有节点日期均为<b>预估窗口</b>，会随今天日期自动推进；具体时间<b>以官方公告为准</b>。</div>`;
+  box.innerHTML=html;
+}
+
+function renderStatic(){
+  // 信息日历
+  $('#infoCalTable').innerHTML='<thead><tr><th>时间</th><th>事项</th><th>网站</th><th>筛选/动作</th></tr></thead><tbody>'+
+    INFO_CAL.map(r=>`<tr><td>${esc(r.time)}</td><td>${esc(r.what)}</td><td>${esc(r.site||'—')}</td><td>${esc(r.how||'')}</td></tr>`).join('')+'</tbody>';
+  // 时间轴（阶段状态随时间推进）
+  const tdy=todayISO(), nowP=phaseOf(tdy);
+  $('#timelineBox').innerHTML=PHASES.map(p=>{
+    const st=phaseStatus(p,tdy);
+    const cls=st==='now'?'is-now':st==='after'?'is-done':'';
+    const badge=st==='now'?'<span class="now-tag">▶ 当前</span>':st==='after'?'<span class="now-tag" style="background:var(--muted)">已结束</span>':'';
+    return `<div class="tnode ${p.color} ${cls}">
+    <h3>${p.name}${badge}<span class="range">${p.range}</span></h3>
+    <div class="body"><b>主题：</b>${esc(p.theme)}</div>
+    <div class="branch">
+      <div><b>📖 学习</b>${esc(p.study)}</div>
+      <div><b>🔍 信息/报名</b>${esc(p.info)}</div>
+      <div><b>🎯 考试</b>${esc(p.exam)}</div>
+      <div class="prep"><b>🎒 提前准备</b>${esc(p.prep)}</div>
+      <div class="risk" style="grid-column:1/-1"><b>⚠️ 风险与应对</b>${esc(p.risk)}</div>
+    </div></div>`}).join('');
+  // 当前阶段状态横幅
+  const pidx=PHASES.indexOf(nowP)+1, ne=nextEvents(tdy,1)[0];
+  $('#phaseStatusBanner').innerHTML=`<div class="now-banner">
+    <div><div style="font-size:12px;color:var(--muted);font-weight:700">今天 ${tdy} · 备考进程 ${pidx}/${PHASES.length} 阶段</div>
+      <div style="font-size:17px;font-weight:800;color:var(--ink);margin:3px 0">当前阶段：${nowP.name} <span style="font-size:12px;color:var(--muted);font-weight:600">${nowP.range}</span></div>
+      <div style="font-size:12.5px;color:var(--muted)">${esc(nowP.theme)}</div></div>
+    <div style="margin-left:auto;text-align:right;white-space:nowrap">
+      <div style="font-size:11px;color:var(--muted)">距下一节点</div>
+      <div style="font-size:13px;font-weight:800;color:var(--red)">${ne?daysTo(ne.d)+' 天':'—'}&nbsp;</div>
+      <div style="font-size:11px;color:var(--muted)">${ne?esc(ne.t.slice(0,14)):'已全部结束'}</div>
+    </div></div>`;
+  // 流程（当前所处步骤高亮）
+  const flowNow=PHASES.indexOf(nowP);
+  $('#flowBox').innerHTML=[['启动打底','2026.12—2027.1'],['选岗演练','2027.2—3'],['事业编实战①','2027.4'],['复盘补强','2027.6—8'],['事业编实战②','2027.9'],['国考练手','2027.11'],['省考冲刺','2028.3']]
+    .map((x,i,a)=>`<div class="fnode ${i===flowNow?'is-now':''}"><div class="n">STEP ${i+1}</div><div class="ttl">${x[0]}</div><div class="dt">${x[1]}</div></div>${i<a.length-1?'<div class="farrow">→</div>':''}`).join('');
+  // 周课表
+  $('#weeklyTable').innerHTML='<thead><tr><th>时间</th><th>时长</th><th>安排</th></tr></thead><tbody>'+WEEKLY.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${esc(r[2])}</td></tr>`).join('')+'</tbody>';
+  // 流程步骤
+  $('#flowSteps').innerHTML=FLOWSTEPS.map(s=>`<div style="display:flex;gap:10px;margin-bottom:8px;font-size:13px"><b style="color:var(--brand)">${s[0]}</b><span><b>${s[1]}</b><br><span style="color:var(--muted);font-size:12px">${s[2]}</span></span></div>`).join('');
+  $('#fragmentList').innerHTML=FRAGMENTS.map(f=>`<div class="ck-item" style="cursor:default"><span style="color:var(--teal)">·</span>${esc(f)}</div>`).join('');
+  // 阶段学习（当前阶段行高亮）
+  $('#phaseStudyTable').innerHTML='<thead><tr><th>阶段</th><th>学习重点</th><th>真题/模考</th></tr></thead><tbody>'+PHASES.map(p=>`<tr class="${p.id===nowP.id?'is-now':''}"><td><b>${p.name}</b>${p.id===nowP.id?'<span class="now-tag" style="margin-left:6px">当前</span>':''}<br><span style="color:var(--muted)">${p.range}</span></td><td>${esc(p.study)}</td><td>${p.id==='p1'?'一套真题摸底':p.id==='p2'?'申论小题限时':p.id==='p6'||p.id==='p7'?'每周1套行测整卷计时':'专项/整卷限时'}</td></tr>`).join('')+'</tbody>';
+
+  // 阶段聚焦（随日期定位，可手动切换）
+  renderPhaseFocus();
+  // 临近节点提醒
+  renderUpcoming();
+  // 选岗
+  $('#jobPriority').innerHTML=JOBS.pri.map(j=>`<span class="tag pri">${esc(j)}</span>`).join('');
+  $('#jobKeep').innerHTML=JOBS.keep.map(j=>`<span class="tag keep">${esc(j)}</span>`).join('');
+  $('#jobAvoid').innerHTML=JOBS.avoid.map(j=>`<span class="tag avoid">${esc(j)}</span>`).join('');
+  $('#siteTable').innerHTML='<thead><tr><th>网站</th><th>网址</th><th>用途</th></tr></thead><tbody>'+SITES.map(s=>`<tr><td><b>${s[0]}</b></td><td>${esc(s[1])}</td><td>${esc(s[2])}</td></tr>`).join('')+'</tbody>';
+  $('#filterSteps').innerHTML=['导出职位表，删除已结束/非福建岗位','用专业大类筛：机械类/材料类','叠加条件：两年基层工作经历','按地点筛：厦门/厦门周边','剔除避开岗位关键词','按竞争比/招录人数排序，标记A/B/C档','把结果录入选岗表，设定报名优先级']
+    .map((s,i)=>`<div class="ck-item" style="cursor:default"><span style="color:var(--brand);font-weight:700">${i+1}.</span>${esc(s)}</div>`).join('');
+  // 周检查表
+  const wk=state.weekly||{};
+  $('#weeklyChecklist').innerHTML=WEEKLY_CK.map((c,i)=>`<div class="ck-item ${wk[i]?'on':''}" data-wk="${i}"><span class="box">${wk[i]?'✓':''}</span>${esc(c)}</div>`).join('');
+  $$('#weeklyChecklist .ck-item').forEach(e=>e.onclick=()=>{const i=e.dataset.wk;state.weekly[i]=!state.weekly[i];save();renderStatic()});
+  // 里程碑
+  $('#milestoneList').innerHTML=MILESTONES.map((m,i)=>`<div class="ck-item" style="cursor:default"><span style="color:var(--brand);font-weight:700">${i+1}.</span><span><b>${m[1]}</b> <span style="color:var(--muted)">${m[0]}</span><br>${esc(m[2])}</span></div>`).join('');
+  // 风险
+  $('#riskTable').innerHTML='<thead><tr><th>风险节点</th><th>表现</th><th>应对办法</th></tr></thead><tbody>'+RISKS.map(r=>`<tr><td><b>${r[0]}</b></td><td>${esc(r[1])}</td><td><span style="color:var(--green)">${esc(r[2])}</span></td></tr>`).join('')+'</tbody>';
+  // 资料
+  $('#materialTable').innerHTML='<thead><tr><th>资料</th><th>预算</th><th>分类</th><th>说明</th></tr></thead><tbody>'+MATERIALS.map(m=>`<tr><td>${esc(m[0])}</td><td>${esc(m[1])}</td><td><span class="tag ${tagCls(m[2])}">${esc(m[2])}</span></td><td>${esc(m[3])}</td></tr>`).join('')+'</tbody>';
+  // 完整流程
+  $('#fullFlowTable').innerHTML='<thead><tr><th>月份</th><th>学习</th><th>报名/信息</th><th>考试</th><th>定位</th><th>策略</th></tr></thead><tbody>'+FLOW_FULL.map(r=>`<tr>${r.map((c,i)=>`<td>${i===4?`<b style="color:var(--brand)">${c}</b>`:esc(c)}</td>`).join('')}</tr>`).join('')+'</tbody>';
+  // 说明
+  $('#disclaimer').innerHTML=`<div class="note blue">✅ <b>使用方式</b>：① 每天打开「今日·打卡」，按任务学习并勾选；② 点「汇报今日学习」或直接对助手说话记录情况；③ 助手会根据薄弱模块自动在后续任务里插入「动态补强」；④ 每周日在「清单与风险」打勾复盘。</div>
+  <div class="note">⚠️ <b>免责声明</b>：所有考试时间均<b>以官方公告为准</b>；<b>基层工作经历认定以官方为准</b>；<b>专业目录以当年岗位表为准</b>。本工具仅为个人备考规划辅助，不构成报考承诺。</div>
+  <div class="note red">🔒 <b>数据说明</b>：所有打卡、汇报、勾选记录仅保存在<b>本机浏览器</b>（localStorage），不上传网络。清除浏览器数据会丢失记录，请知悉。</div>`;
+}
+
+/* =========================================================
+   助手逻辑
+   ========================================================= */
+function botMsg(html,isCard){const m=document.createElement('div');m.className='msg '+(isCard?'card-msg':'bot');m.innerHTML=html;$('#msgs').appendChild(m);$('#msgs').scrollTop=1e9}
+function meMsg(t){const m=document.createElement('div');m.className='msg me';m.textContent=t;$('#msgs').appendChild(m);$('#msgs').scrollTop=1e9}
+function taskListHTML(dateISO){
+  const ts=tasksFor(dateISO);
+  return '<ul>'+ts.map(t=>`<li>${esc(t.title)}</li>`).join('')+'</ul>';
+}
+function reply(q){
+  q=(q||'').trim();if(!q)return;
+  meMsg(q);
+  const tISO=todayISO(),p=phaseOf(tISO);
+  // 汇报类
+  if(/汇报|完成了|学了|做了|练习|刷题|错|没学|没做|打卡/.test(q)&&!/什么|怎么|哪些|吗？|进度|错题|记错/.test(q)){
+    const r=parseReport(q);
+    const c=state.checkins[tISO]||{done:[],hours:0};
+    c.hours=Math.max(c.hours||0,r.hours);c.status=r.status;c.text=q;state.checkins[tISO]=c;
+    state.reports.push(Object.assign({date:tISO},r));save();
+    const weak=aggregateWeak();
+    let h='✅ 已记录今天的学习情况：<b>'+esc(r.status==='done'?'全部完成':r.status==='none'?'断档/没学':'部分完成')+'</b>，时长 <b>'+r.hours+'h</b>。\n';
+    if(r.modules.length)h+='涉及模块：'+r.modules.map(m=>esc(m)).join('、')+'\n';
+    if(weak.length)h+=`\n🔧 检测到薄弱模块：<b>${weak.map(w=>esc(w.name)).join('、')}</b>。我已把它们写入后续任务的「动态补强」，明后两天会自动加练。`;
+    else h+='\n👍 暂未识别到明显薄弱点，保持当前节奏。';
+    h+='\n\n📖 学习历程已更新，可在下方查看。';
+    botMsg(h.replace(/\n/g,'<br>'),true);
+    renderToday();renderCalendar();return;
+  }
+  if(/今天学什么|今天.*内容|今天.*任务|今日任务|今天做什么/.test(q)){
+    botMsg(`📌 <b>今天（${tISO}）· ${p.name}</b><br>计划 <b>${plannedHours(tISO())}h</b> · 已学 <b>${effectiveHours(tISO()).toFixed(1)}h</b>（番茄 ${focusMinutesOf(tISO())}min）<br>本阶段主题：${esc(p.theme)}<br><br>今日任务：`+taskListHTML(tISO),true);return;
+  }
+  if(/错题|记错/.test(q)){
+    $$('#nav button').forEach(x=>x.classList.toggle('active',x.dataset.v==='mistakes'));
+    $$('.view').forEach(v=>v.classList.remove('active'));$('#v-mistakes').classList.add('active');
+    openMistModal(null);window.scrollTo({top:0,behavior:'smooth'});
+    botMsg('📕 已打开错题本，请填写题面、错因和正确思路。保存后会自动汇入薄弱分析。',true);return;
+  }
+  if(/设.*时长|改.*时长|打算学|只想学|只能学|少一点|少学|多学|久一点|多学点|计划.*小时|学(\d|半)/.test(q)){
+    const target=/明天/.test(q)?addDays(tISO,1):tISO;
+    const base=plannedHours(target);
+    let h=null;
+    const num=q.match(/(\d+(?:\.\d+)?)\s*(?:个?小时|h)/i);
+    if(q.includes('半'))h=0.5;
+    else if(num)h=parseFloat(num[1]);
+    else if(/少|短/.test(q))h=Math.max(0.5,base-1);
+    else if(/久|多|长/.test(q))h=base+1;
+    if(h===null){botMsg('请告诉我具体时长，例如「今天打算学3小时」「明天只能学半小时」「明天少一点」。也可以直接用上方「学习时长设置」面板设定。',true);return}
+    h=Math.max(0,Math.min(16,h));
+    setPlan(target,h);
+    botMsg(`📅 已设定：<b>${target}</b> 计划学习 <b>${h} 小时</b>（原 ${base}h）。${target===tISO?'今日达成率已更新。':'明日预告已同步。'}<br>开始学习后点上方秒表「开始」，计时会自动计入统计。`,true);return;
+  }
+  if(/明天/.test(q)){
+    const t2=addDays(tISO,1);
+    botMsg(`🔜 <b>明天（${t2}）· ${phaseOf(t2).name}</b><br>提前准备：${esc(phaseOf(t2).prep)}<br><br>明日任务：`+taskListHTML(t2),true);return;
+  }
+  if(/本周重点|这周/.test(q)){
+    botMsg(`🗓 <b>本周重点（${p.name}）</b><br>${esc(p.study)}<br><br>时间分配：工作日每天1h（方法/练习/错题标注），周末各2h（2个模块块+1个申论块）。<br>行数：行测:申论 ≈ 6:4，申论基础期只练小题。`,true);return;
+  }
+  if(/准备|材料|报名/.test(q)){
+    botMsg(`🎒 <b>当前阶段（${p.name}）你该提前准备：</b><br>${esc(p.prep)}<br><br>🎯 本阶段信息动作：${esc(p.info)}`,true);return;
+  }
+  if(/进度|怎么样|统计/.test(q)){
+    renderStats();
+    let done=0;Object.values(state.checkins).forEach(c=>{done+=(c.done||[]).length});
+    const wk=effectiveHours(todayISO()), fm=focusMinutesOf(todayISO()), ph=plannedHours(todayISO());
+    botMsg(`📊 <b>你的进度</b><br>累计完成任务：${done} 项<br>汇报次数：${state.reports.length} 次<br>今日计划：${ph}h · 已学：${wk.toFixed(1)}h（番茄 ${fm}min）<br>本周已学：${$('#stWeek').textContent}h<br>当前阶段：${p.name}（${p.range}）<br><br>距离省考（2028.3）还有 <b>${$('#stDay').textContent}</b> 天。${weakLine()}`,true);return;
+  }
+  if(/重新规划|调整|动态规划|规划一下/.test(q)){
+    const weak=aggregateWeak();
+    let h='🔄 已根据当前阶段与你的汇报重新生成计划。<br>';
+    h+=`阶段：<b>${p.name}</b>（${p.range}）<br>今日任务已刷新，后续3天会自动注入动态补强。`;
+    h+=weak.length?`<br>薄弱模块：<b>${weak.map(w=>esc(w.name)).join('、')}</b>`:'<br>暂无薄弱模块记录，按标准课表执行。';
+    h+='<br><br>注意：动态补强会在你汇报「某模块错/慢/不会」后自动出现，无需手动设置。';
+    botMsg(h,true);renderToday();return;
+  }
+  if(/你好|hi|hello|帮助|能做什么/.test(q.toLowerCase())){
+    botMsg(`你好！我是你的备考规划助手 👋<br>我可以：<br>· 告诉你「今天学什么 / 明天做什么 / 本周重点」<br>· 设定某天计划时长：「今天打算学3小时」「明天少一点」<br>· 秒表计时结束后自动计入学习统计，无需手动汇报时长<br>· 接收你的学习汇报，自动归档并生成学习历程<br>· 打开错题本记错题（错因+正确思路），自动汇入薄弱分析<br>· 根据你汇报的薄弱模块，在后续任务里「动态规划」补强内容<br><br>直接试着说：<b>今天资料分析错了5题，判断推理太慢</b>`,true);return;
+  }
+  // 默认当作汇报
+  const r=parseReport(q);
+  state.reports.push(Object.assign({date:tISO},r));
+  const c=state.checkins[tISO]||{done:[],hours:0};c.hours=Math.max(c.hours||0,r.hours);c.status=r.status;c.text=q;state.checkins[tISO]=c;
+  save();
+  botMsg(`📝 已记下你的汇报：${esc(q)}<br><br>我已把它归档到「学习历程」，并据此调整后续任务。${weakLine()}`,true);
+  renderToday();
+}
+function weakLine(){const w=aggregateWeak();return w.length?`<br>🔧 当前薄弱：${w.map(x=>esc(x.name)).join('、')}（已注入补强任务）`:''}
+
+/* =========================================================
+   汇报弹窗
+   ========================================================= */
+function openReport(){
+  $('#modChips').innerHTML=MODULES.map(m=>`<span class="modchip" data-m="${m}">${m}</span>`).join('');
+  $$('#modChips .modchip').forEach(c=>c.onclick=()=>c.classList.toggle('on'));
+  $('#reportModal').classList.add('open');
+}
+function saveReport(){
+  const mods=$$('#modChips .modchip.on').map(c=>c.dataset.m);
+  const status=$('#reportStatus').value, hours=parseFloat($('#reportHours').value)||0;
+  const weak=$('#reportWeak').value.trim(), text=$('#reportText').value.trim();
+  const tISO=todayISO(), c=state.checkins[tISO]||{done:[],hours:0};
+  c.hours=hours;c.status=status;state.checkins[tISO]=c;
+  const rep={date:tISO,status,hours,modules:mods,weakModules:[],freeWeak:weak,text:text||`（${status} ${hours}h，模块：${mods.join('、')||'未选'}）`};
+  state.reports.push(rep);save();
+  $('#reportModal').classList.remove('open');
+  renderToday();renderCalendar();
+  botMsg(`✅ 汇报已保存：<b>${status==='done'?'全部完成':status==='partial'?'部分完成':'断档'}</b> · ${hours}h<br>模块：${mods.join('、')||'未选'}${weak?'<br>薄弱：'+esc(weak):''}${weakLine()}`,true);
+  $('#msgs').scrollTop=1e9;
+}
+
+/* =========================================================
+   事件绑定
+   ========================================================= */
+$('#nav').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-v]');if(!b)return;
+  $$('#nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+  $$('.view').forEach(v=>v.classList.remove('active'));$('#v-'+b.dataset.v).classList.add('active');
+  if(b.dataset.v==='study')renderPhaseFocus();
+  if(b.dataset.v==='jobs')renderUpcoming();
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+// 阶段聚焦切换
+if($('#studyPhaseTabs'))$('#studyPhaseTabs').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-fp]');if(!b)return;
+  const auto=phaseOf(todayISO()).id;
+  focusPhaseId=(b.dataset.fp===auto)?null:b.dataset.fp; // 点回当前阶段则恢复“跟随今天”
+  renderStatic();
+});
+// 跨天自动刷新动态版块（页面长时间不关时）
+let _lastDay=todayISO();
+setInterval(()=>{const d=todayISO();if(d!==_lastDay){_lastDay=d;renderStatic();renderToday();renderCalendar();renderPhaseFocus();renderUpcoming()}},60*1000);
+$('#chatSend').onclick=()=>{const v=$('#chatInput').value;if(!v)return;$('#chatInput').value='';reply(v)};
+$('#chatInput').addEventListener('keydown',e=>{if(e.key==='Enter'){const v=e.target.value;if(!v)return;e.target.value='';reply(v)}});
+$('#quickBtns').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(b)reply(b.dataset.q)});
+$('#openReport').onclick=openReport;
+$('#reportCancel').onclick=()=>$('#reportModal').classList.remove('open');
+$('#reportSave').onclick=saveReport;
+
+/* 错题本 */
+$('#mistAddBtn').onclick=()=>openMistModal(null);
+$('#mistCancel').onclick=()=>$('#mistModal').classList.remove('open');
+$('#mistSave').onclick=saveMistake;
+$('#mistFilter').addEventListener('click',e=>{
+  const b=e.target.closest('[data-mf]');if(!b)return;
+  mistFilterStatus=b.dataset.mf;
+  $$('#mistFilter [data-mf]').forEach(x=>x.classList.toggle('on',x===b));
+  renderMistakes();
+});
+$('#mistModuleFilter').onchange=e=>{mistFilterModule=e.target.value;renderMistakes()};
+$('#reviewDraw').onclick=drawReview;
+$('#reviewShow').onclick=()=>$('#reviewReveal').classList.add('show');
+$('#reviewGot').onclick=reviewGot;
+$('#addTask').onclick=()=>{
+  const title=prompt('输入要添加的临时任务：');if(!title)return;
+  const t=todayISO();state.custom[t]=state.custom[t]||[];
+  state.custom[t].push({id:'c_'+Date.now(),title,tag:'study'});save();renderToday();
+};
+$('#resetToday').onclick=()=>{const t=todayISO();if(state.checkins[t]){state.checkins[t].done=[];save();renderToday()}};
+
+/* 计划时长设定（保留供助手对话调用，UI 面板已移除） */
+function setPlan(d,h){state.plans=state.plans||{};state.plans[d]=Math.max(0,Number(h)||0);save();renderToday();}
+
+/* 学习秒表 */
+$('#pomoStart').onclick=pomoStart;
+$('#pomoPause').onclick=pomoPause;
+$('#pomoContinue').onclick=pomoContinue;
+$('#pomoStop').onclick=pomoStop;
+$('#pomoReset').onclick=pomoReset;
+
+$('#exportData').onclick=()=>{
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='厦门编制备考备份_'+todayISO()+'.json';a.click();URL.revokeObjectURL(a.href);
+};
+$('#importData').onclick=()=>$('#importFile').click();
+$('#importFile').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{try{const d=JSON.parse(rd.result);
+    if(!d.checkins||!d.reports)throw 0;
+    state=Object.assign({},JSON.parse(JSON.stringify(DEF_STATE)),d);save();
+    renderToday();renderCalendar();renderStatic();
+    botMsg('✅ 备份导入成功，学习历程已恢复。',true);
+  }catch(err){alert('导入失败：文件格式不正确')}};
+  rd.readAsText(f);e.target.value='';
+};
+$('#calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}renderCalendar()};
+$('#calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}renderCalendar()};
+$('#calToday').onclick=()=>{initCal();renderCalendar()};
+
+/* clock */
+function tick(){const n=new Date();$('#clockDate').textContent=`${n.getFullYear()}.${pad(n.getMonth()+1)}.${pad(n.getDate())} ${cnWeek[n.getDay()]}`;$('#clockTime').textContent=`${pad(n.getHours())}:${pad(n.getMinutes())}:${pad(n.getSeconds())}`}
+setInterval(tick,1000);tick();
+
+/* init */
+$('#mistModuleFilter').innerHTML='<option value="">全部模块</option>'+MODULES.map(m=>`<option value="${m}">${m}</option>`).join('');
+initCal();renderStatic();renderCalendar();renderMistakes();
+pomoInitDisplay();
+renderToday();
+botMsg(`👋 欢迎回来！今天是 <b>${todayISO()}</b>，当前处于 <b>${phaseOf(todayISO()).name}</b>。<br><br>你可以：<br>· 问我「今天学什么」「明天做什么」<br>· 设定计划时长：「今天打算学3小时」「明天少一点」<br>· <b>点上方学习秒表「开始」</b>，计时结束自动计入学习统计<br>· 用「错题本」记录错题，自动汇入薄弱分析<br>· 汇报，例如：<b>今天资料分析错了5题，判断推理太慢</b><br>· 我会自动把薄弱模块写进后续任务里动态补强`,true);
+</script>
+</body>
+</html>

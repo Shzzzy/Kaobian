@@ -1,0 +1,19 @@
+[package]
+name = "beikao-journey"
+version = "1.0.0"
+description = "备考学习历程工具"
+authors = ["local"]
+edition = "2021"
+
+[lib]
+name = "beikao_journey_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-shell = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

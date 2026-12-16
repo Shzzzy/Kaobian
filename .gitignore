@@ -1,0 +1,48 @@
+# ---- WorkBuddy 内部数据（不提交）----
+.workbuddy/
+
+# ---- 依赖与构建产物 ----
+node_modules/
+dist/
+dist-ssr/
+*.local
+.vite/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# ---- 本地数据库与备份（含个人档案，禁止提交）----
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+backend/data/
+
+# ---- 密钥与本地配置 ----
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets.json
+
+# ---- 日志与临时文件 ----
+*.log
+npm-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db
+*.tmp
+~$*
+
+# ---- 编辑器 ----
+.vscode/
+.idea/
+*.swp
