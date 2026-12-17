@@ -19,6 +19,7 @@ EXPORT_TABLES = [
     "study_record", "subject", "knowledge_point", "mastery_record",
     "mistake", "review_task", "course_material",
     "ai_conversation", "ai_plan_proposal", "ai_plan_change_log", "system_config",
+    "recruitment_position",
 ]
 
 
@@ -107,6 +108,7 @@ def restore_backup(db: Session, path: str, create_snapshot: bool = True) -> dict
         "knowledge_point", "subject", "mistake", "course_material", "exam_target",
         "ai_plan_change_log", "ai_plan_proposal", "ai_conversation",
         "study_phase", "user_profile", "system_config",
+        "recruitment_position",
     ]
     existing = set(inspect(db.get_bind()).get_table_names())
     for table in clear_order:

@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
 from app.core.seed import run_seed
-from app.api import profile, plan, records, knowledge, review, resources, ai, backup, coach
+from app.api import profile, plan, records, knowledge, review, resources, ai, backup, coach, recruitment, onboarding, assistant
 
 
 @asynccontextmanager
@@ -42,6 +42,9 @@ app.include_router(resources.router)
 app.include_router(ai.router)
 app.include_router(coach.router)
 app.include_router(backup.router)
+app.include_router(recruitment.router)
+app.include_router(onboarding.router)
+app.include_router(assistant.router)
 
 
 @app.get("/")

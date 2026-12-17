@@ -317,6 +317,12 @@ class MaterialIn(BaseModel):
     need_update: bool = False
     purchase_date: date | None = None
     note: str = ""
+    access_type: str = ""
+    access_url: str = ""
+    acquisition_note: str = ""
+    applicable_exam: str = ""
+    validity_status: str = "unverified"
+    verified_at: date | None = None
 
 
 class MaterialOut(ORMModel):
@@ -336,6 +342,12 @@ class MaterialOut(ORMModel):
     need_update: bool
     purchase_date: date | None
     note: str
+    access_type: str = ""
+    access_url: str = ""
+    acquisition_note: str = ""
+    applicable_exam: str = ""
+    validity_status: str = "unverified"
+    verified_at: date | None = None
 
 
 # ---------- AI ----------

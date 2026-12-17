@@ -16,6 +16,15 @@ http.interceptors.response.use(
 
 // 拦截器已解包 response.data，故各方法直接返回业务数据
 export const api: any = {
+  onboarding: {
+    status: () => http.get('/onboarding/status'),
+    preview: (data: any) => http.post('/onboarding/preview', data),
+    complete: (data: any) => http.post('/onboarding/complete', data),
+  },
+  assistant: {
+    previewCheckin: (data: any) => http.post('/assistant/checkin/preview', data),
+    confirmCheckin: (data: any) => http.post('/assistant/checkin/confirm', data),
+  },
   // 档案与目标
   profile: {
     get: () => http.get('/profile'),
@@ -60,9 +69,16 @@ export const api: any = {
   // 资料
   resources: {
     list: () => http.get('/resources'),
+    knowledgeLinks: (subject = '') => http.get('/resources/knowledge-links', { params: { subject } }),
     add: (data: any) => http.post('/resources', data),
     patch: (id: number, data: any) => http.patch(`/resources/${id}`, data),
     del: (id: number) => http.delete(`/resources/${id}`),
+  },
+  // 招考官方入口与官方职位表
+  recruitment: {
+    sources: () => http.get('/recruitment/sources'),
+    positions: () => http.get('/recruitment/positions'),
+    importPositions: (data: FormData) => http.post('/recruitment/import', data),
   },
   // 智能教练（统一对话入口 / 消息持久化 / 当日规划 / 学习历程）
   coach: {

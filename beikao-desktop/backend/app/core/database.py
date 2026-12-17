@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from collections.abc import Generator
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, inspect, text
 from sqlalchemy.orm import DeclarativeBase, sessionmaker, Session
 
 from app.core.config import settings
@@ -44,3 +44,21 @@ def init_db() -> None:
     """首次运行直接建表（开发环境）；生产用 alembic 迁移。"""
     from app import models  # noqa: F401  确保模型已注册
     Base.metadata.create_all(bind=engine)
+    _upgrade_course_material_columns()
+
+
+def _upgrade_course_material_columns() -> None:
+    """为已安装的旧数据库补充资料获取字段，不删除原有资料。"""
+    columns = {item["name"] for item in inspect(engine).get_columns("course_material")}
+    additions = {
+        "access_type": "VARCHAR(30) NOT NULL DEFAULT ''",
+        "access_url": "TEXT NOT NULL DEFAULT ''",
+        "acquisition_note": "TEXT NOT NULL DEFAULT ''",
+        "applicable_exam": "VARCHAR(100) NOT NULL DEFAULT ''",
+        "validity_status": "VARCHAR(30) NOT NULL DEFAULT 'unverified'",
+        "verified_at": "DATE",
+    }
+    with engine.begin() as connection:
+        for name, definition in additions.items():
+            if name not in columns:
+                connection.execute(text(f"ALTER TABLE course_material ADD COLUMN {name} {definition}"))

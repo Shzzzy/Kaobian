@@ -1,5 +1,6 @@
 <template>
-  <el-container style="height: 100vh">
+  <router-view v-if="$route.meta.standalone" />
+  <el-container v-else style="height: 100vh">
     <el-aside width="210px" style="background:#1f2740;overflow:hidden">
       <div class="logo">
         <div style="font-size:17px;font-weight:700">备考学习历程</div>
@@ -17,7 +18,6 @@
         <el-menu-item index="/coach"><el-icon><ChatDotRound /></el-icon>AI 教练</el-menu-item>
         <el-menu-item index="/plan"><el-icon><Calendar /></el-icon>学习计划</el-menu-item>
         <el-menu-item index="/tasks"><el-icon><List /></el-icon>每日任务</el-menu-item>
-        <el-menu-item index="/knowledge"><el-icon><Reading /></el-icon>知识点管理</el-menu-item>
         <el-menu-item index="/review"><el-icon><EditPen /></el-icon>错题与复习</el-menu-item>
         <el-menu-item index="/resources"><el-icon><Files /></el-icon>课程与资料</el-menu-item>
         <el-menu-item index="/settings"><el-icon><Setting /></el-icon>系统设置</el-menu-item>

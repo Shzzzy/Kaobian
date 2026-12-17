@@ -8,6 +8,7 @@ from app.models.resource import CourseMaterial
 from app.models.ai import AIConversation, AIPlanProposal, AIPlanChangeLog
 from app.models.coach import CoachMessage
 from app.models.system import BackupRecord, SystemConfig
+from app.models.recruitment import RecruitmentPosition
 
 __all__ = [
     "TimestampMixin",
@@ -19,4 +20,5 @@ __all__ = [
     "AIConversation", "AIPlanProposal", "AIPlanChangeLog",
     "CoachMessage",
     "BackupRecord", "SystemConfig",
+    "RecruitmentPosition",
 ]

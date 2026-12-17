@@ -28,3 +28,10 @@ class CourseMaterial(Base, TimestampMixin):
     need_update: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     purchase_date: Mapped[date | None] = mapped_column(Date)
     note: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    # 学习资料的获取来源必须可追溯，未登记时不算可执行推荐。
+    access_type: Mapped[str] = mapped_column(String(30), default="", nullable=False)
+    access_url: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    acquisition_note: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    applicable_exam: Mapped[str] = mapped_column(String(100), default="", nullable=False)
+    validity_status: Mapped[str] = mapped_column(String(30), default="unverified", nullable=False)
+    verified_at: Mapped[date | None] = mapped_column(Date)
